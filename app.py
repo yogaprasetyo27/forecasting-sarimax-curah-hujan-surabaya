@@ -8,11 +8,11 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 
 # ==============================================================================
-# 1. KONFIGURASI HALAMAN & VARIASI WARNA NAVY + SIDEBAR BERWARNA
+# 1. KONFIGURASI HALAMAN & EDITORIAL SCIENTIFIC THEME (CLEAN & MATURE PALETTE)
 # ==============================================================================
 st.set_page_config(
-    page_title="SARIMAX Weather Forecast — Surabaya",
-    page_icon="🌦️",
+    page_title="Peramalan Curah Hujan Surabaya — SARIMAX",
+    page_icon="🌧️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -20,131 +20,145 @@ st.set_page_config(
 st.markdown("""
 <style>
     .block-container {
-        padding-top: 1.3rem;
+        padding-top: 1.5rem;
         padding-bottom: 2.5rem;
-    }
-    /* Banner Header Atas Warna Navy */
-    .navy-banner {
-        background: linear-gradient(135deg, #091326 0%, #102a5c 55%, #1e3a8a 100%);
-        padding: 24px 30px;
-        border-radius: 16px;
-        color: #ffffff;
-        margin-bottom: 1.3rem;
-        border-bottom: 4px solid #38bdf8;
-        box-shadow: 0 8px 22px rgba(9, 19, 38, 0.22);
-    }
-    .navy-banner h1 {
-        color: #ffffff !important;
-        font-size: 1.65rem;
-        font-weight: 800;
-        margin: 0 0 6px 0;
-        letter-spacing: -0.01em;
-    }
-    .navy-banner p {
-        color: #cbd5e1 !important;
-        font-size: 0.92rem;
-        margin: 0 0 12px 0;
-    }
-    .badge-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-    .badge-pill {
-        background: rgba(56, 189, 248, 0.16);
-        border: 1px solid rgba(56, 189, 248, 0.38);
-        color: #e0f2fe;
-        padding: 4px 12px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 600;
+        max-width: 1320px;
     }
 
-    /* Variasi Warna Panel Kontrol (Sidebar) */
-    .sb-head-navy {
-        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-        color: #ffffff;
-        padding: 12px 15px;
+    /* Header Utama: Solid Deep Navy dengan Aksen Garis Terracotta & Sky */
+    .top-header {
+        background-color: #1D3557;
+        padding: 24px 28px;
         border-radius: 10px;
-        font-weight: 700;
-        font-size: 0.98rem;
-        margin-bottom: 12px;
-        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+        border-left: 6px solid #E07A5F;
+        margin-bottom: 1.35rem;
     }
-    .sb-sec-blue {
-        background-color: #e0f2fe;
-        border-left: 4px solid #0284c7;
-        color: #0c4a6e;
-        padding: 7px 11px;
-        border-radius: 6px;
-        font-weight: 700;
-        font-size: 0.82rem;
-        margin: 8px 0 6px 0;
-    }
-    .sb-sec-teal {
-        background-color: #ccfbf1;
-        border-left: 4px solid #0d9488;
-        color: #134e4a;
-        padding: 7px 11px;
-        border-radius: 6px;
-        font-weight: 700;
-        font-size: 0.82rem;
-        margin: 10px 0 6px 0;
-    }
-    .sb-sec-amber {
-        background-color: #fef3c7;
-        border-left: 4px solid #d97706;
-        color: #78350f;
-        padding: 7px 11px;
-        border-radius: 6px;
-        font-weight: 700;
-        font-size: 0.82rem;
-        margin: 10px 0 6px 0;
-    }
-
-    /* Kartu KPI Multi-Warna Pastel Cerah */
-    .kpi-card {
-        border-radius: 12px;
-        padding: 16px 18px;
-        border: 1px solid rgba(15, 23, 42, 0.08);
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-    .kpi-navy   { background: linear-gradient(145deg, #eff6ff 0%, #ffffff 100%); border-top: 4px solid #1e3a8a; }
-    .kpi-teal   { background: linear-gradient(145deg, #f0fdfa 0%, #ffffff 100%); border-top: 4px solid #0d9488; }
-    .kpi-amber  { background: linear-gradient(145deg, #fffbeb 0%, #ffffff 100%); border-top: 4px solid #d97706; }
-    .kpi-rose   { background: linear-gradient(145deg, #fff1f2 0%, #ffffff 100%); border-top: 4px solid #e11d48; }
-
-    .kpi-title {
+    .top-header .eyebrow {
+        color: #93C5FD;
         font-size: 0.74rem;
         font-weight: 700;
-        color: #475569;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        margin-bottom: 5px;
-    }
-    .kpi-num {
-        font-size: 1.4rem;
-        font-weight: 800;
-        color: #0f172a;
+        letter-spacing: 0.09em;
         margin-bottom: 4px;
     }
-    .kpi-desc {
-        font-size: 0.78rem;
-        color: #334155;
+    .top-header h1 {
+        color: #FFFFFF !important;
+        font-size: 1.55rem;
+        font-weight: 700;
+        margin: 0 0 6px 0;
+        letter-spacing: -0.015em;
+    }
+    .top-header p {
+        color: #CBD5E1 !important;
+        font-size: 0.88rem;
+        margin: 0 0 14px 0;
+    }
+    .meta-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .meta-tag {
+        background-color: #274775;
+        color: #F1F5F9;
+        padding: 4px 11px;
+        border-radius: 5px;
+        font-size: 0.76rem;
+        font-weight: 500;
+        border: 1px solid #3B5F94;
     }
 
-    /* Kotak Penjelasan Tahapan */
-    .step-banner {
-        background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
-        border-left: 5px solid #1e3a8a;
-        border-top: 1px solid #dbeafe;
-        border-right: 1px solid #e2e8f0;
-        border-bottom: 1px solid #e2e8f0;
+    /* Kartu KPI: Permukaan Putih Kertas dengan Aksen Warna Terkurasi */
+    .stat-card {
+        background-color: #FFFFFF;
+        border: 1px solid #DDD8CE;
         border-radius: 8px;
+        padding: 15px 18px;
+    }
+    .stat-card.navy  { border-top: 3.5px solid #1D3557; }
+    .stat-card.sage  { border-top: 3.5px solid #2F855A; }
+    .stat-card.ochre { border-top: 3.5px solid #C05621; }
+    .stat-card.plum  { border-top: 3.5px solid #553C9A; }
+
+    .stat-label {
+        font-size: 0.73rem;
+        font-weight: 700;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 6px;
+    }
+    .stat-value {
+        font-size: 1.36rem;
+        font-weight: 700;
+        color: #1A202C;
+        margin-bottom: 4px;
+        font-variant-numeric: tabular-nums;
+    }
+    .stat-note {
+        font-size: 0.78rem;
+        color: #4A5568;
+    }
+
+    /* Kotak Panduan Tahapan Perhitungan */
+    .method-note {
+        background-color: #FFFFFF;
+        border: 1px solid #DDD8CE;
+        border-left: 4px solid #1D3557;
+        border-radius: 6px;
         padding: 12px 16px;
         margin-bottom: 14px;
-        color: #1e293b;
-        font-size: 0.9rem;
+        color: #2D3748;
+        font-size: 0.88rem;
+        line-height: 1.55;
+    }
+
+    /* Penataan Panel Kontrol Sidebar dengan Variasi Warna Blok yang Terstruktur */
+    .sb-title {
+        background-color: #1D3557;
+        color: #FFFFFF;
+        padding: 11px 14px;
+        border-radius: 7px;
+        font-weight: 700;
+        font-size: 0.92rem;
+        letter-spacing: 0.02em;
+        margin-bottom: 12px;
+    }
+    .sb-group-1 {
+        background-color: #E3E9F2;
+        border-left: 4px solid #1D3557;
+        color: #1D3557;
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 0.79rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 8px 0 6px 0;
+    }
+    .sb-group-2 {
+        background-color: #DFECE6;
+        border-left: 4px solid #2F855A;
+        color: #22543D;
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 0.79rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 12px 0 6px 0;
+    }
+    .sb-group-3 {
+        background-color: #F4E7DC;
+        border-left: 4px solid #C05621;
+        color: #7B341E;
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 0.79rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 12px 0 6px 0;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -235,7 +249,7 @@ def parse_uploaded_file(uploaded_file):
 
 
 # ==============================================================================
-# 3. ENGINE KOMPUTASI SARIMAX (LENGKAP SESUAI TAHAPAN MANUAL EXCEL)
+# 3. ENGINE KOMPUTASI SARIMAX (SESUAI TAHAPAN MANUAL)
 # ==============================================================================
 def uji_adf_manual(series, n_train):
     y = np.asarray(series[:n_train], dtype=float)
@@ -415,13 +429,13 @@ def ramal_h_bulan(Y_hist, X_hist, X_fut, model_res, horizon=12, s=12):
 
 
 # ==============================================================================
-# 4. SIDEBAR PANEL KONTROL DENGAN VARIASI WARNA
+# 4. SIDEBAR PANEL KONTROL (VARIASI WARNA SOLID TERSTRUKTUR)
 # ==============================================================================
 with st.sidebar:
-    st.markdown('<div class="sb-head-navy">⚙️ Panel Kontrol SARIMAX</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-title">Panel Kontrol Pemodelan</div>', unsafe_allow_html=True)
 
-    # Bagian 1: Sumber Data (Aksen Biru Langit)
-    st.markdown('<div class="sb-sec-blue">1. Sumber Dataset</div>', unsafe_allow_html=True)
+    # Kelompok 1: Navy Slate
+    st.markdown('<div class="sb-group-1">1. Sumber Data</div>', unsafe_allow_html=True)
     uploaded_file = st.file_uploader(
         "Unggah Dataset Lain (Opsional)",
         type=["xlsx", "csv"],
@@ -435,16 +449,16 @@ with st.sidebar:
         except Exception as e:
             st.error(f"Format tidak valid ({e}). Memakai data bawaan.")
             df = load_default_data()
-            dataset_info = "Dataset Bawaan: Surabaya (2021–2025)"
+            dataset_info = "Surabaya (2021–2025)"
     else:
         df = load_default_data()
-        dataset_info = "Dataset Bawaan: Surabaya (2021–2025)"
+        dataset_info = "Surabaya (2021–2025)"
 
-    # Bagian 2: Konfigurasi Training & Orde Model (Aksen Toska)
-    st.markdown('<div class="sb-sec-teal">2. Konfigurasi Model & Split Data</div>', unsafe_allow_html=True)
+    # Kelompok 2: Sage Green
+    st.markdown('<div class="sb-group-2">2. Spesifikasi Model</div>', unsafe_allow_html=True)
     train_pct = st.slider("Proporsi Data Training (%)", 60, 90, 80, 5)
     kriteria_model = st.selectbox(
-        "Pemilihan Model SARIMAX",
+        "Kriteria Pemilihan Model",
         ["Otomatis (BIC Terkecil)", "Otomatis (AIC Terkecil)", "Atur Orde Manual"]
     )
 
@@ -459,10 +473,10 @@ with st.sidebar:
             D_in = st.number_input("SDiff (D)", 1, 1, 1)
             Q_in = st.number_input("SMA (Q)", 0, 1, 1)
 
-    # Bagian 3: Asumsi Variabel Eksogen X (Aksen Amber)
-    st.markdown('<div class="sb-sec-amber">3. Skenario Variabel Eksogen (X)</div>', unsafe_allow_html=True)
+    # Kelompok 3: Terracotta Ochre
+    st.markdown('<div class="sb-group-3">3. Skenario Variabel X</div>', unsafe_allow_html=True)
     mode_x = st.radio(
-        "Sumber Nilai X₁, X₂, X₃",
+        "Asumsi X₁, X₂, X₃ ke Depan",
         ["Rata-rata Bulanan Historis", "Ubah Angka Skenario (±)"]
     )
 
@@ -562,16 +576,17 @@ tahun_target = periode_future[0].year
 
 
 # ==============================================================================
-# 6. HEADER BANNER NAVY & KARTU KPI MULTI-WARNA
+# 6. HEADER NAVY EDITORIAL & KARTU RINGKASAN METRIK
 # ==============================================================================
 st.markdown(f"""
-<div class="navy-banner">
-    <h1>🌦️ Sistem Peramalan Curah Hujan Kota Surabaya — Metode SARIMAX</h1>
-    <p>Pemodelan Deret Waktu Musiman dengan Variabel Eksogen Kelembapan Udara (X₁), Temperatur Udara (X₂), dan Kecepatan Angin (X₃)</p>
-    <div class="badge-row">
-        <span class="badge-pill">📁 {dataset_info}</span>
-        <span class="badge-pill">📊 {n_total} Bulan ({n_train} Training / {n_test} Testing)</span>
-        <span class="badge-pill">🎯 Model Aktif: {model_aktif_nama}</span>
+<div class="top-header">
+    <div class="eyebrow">Analisis Deret Waktu Multivariat · Metode SARIMAX</div>
+    <h1>Peramalan Curah Hujan Kota Surabaya</h1>
+    <p>Pemodelan musiman dengan variabel eksogen Kelembapan Udara (X₁), Temperatur Udara (X₂), dan Kecepatan Angin (X₃)</p>
+    <div class="meta-strip">
+        <span class="meta-tag">Dataset: {dataset_info}</span>
+        <span class="meta-tag">Observasi: {n_total} Bulan ({n_train} Training / {n_test} Testing)</span>
+        <span class="meta-tag">Model Aktif: {model_aktif_nama}</span>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -579,39 +594,39 @@ st.markdown(f"""
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     st.markdown(f"""
-    <div class="kpi-card kpi-navy">
-        <div class="kpi-title">Model Terpilih</div>
-        <div class="kpi-num">{model_aktif_nama}</div>
-        <div class="kpi-desc">BIC: {fit_train_aktif['BIC']:.2f} · AIC: {fit_train_aktif['AIC']:.2f}</div>
+    <div class="stat-card navy">
+        <div class="stat-label">Model Terpilih</div>
+        <div class="stat-value">{model_aktif_nama}</div>
+        <div class="stat-note">BIC: {fit_train_aktif['BIC']:.2f} · AIC: {fit_train_aktif['AIC']:.2f}</div>
     </div>
     """, unsafe_allow_html=True)
 
 with c2:
     selisih_rmse = rmse_test - rmse_naive
     st.markdown(f"""
-    <div class="kpi-card kpi-teal">
-        <div class="kpi-title">RMSE Data Testing</div>
-        <div class="kpi-num">{rmse_test:.2f} mm</div>
-        <div class="kpi-desc">{selisih_rmse:+.2f} mm dibanding Seasonal Naive</div>
+    <div class="stat-card sage">
+        <div class="stat-label">RMSE Data Testing</div>
+        <div class="stat-value">{rmse_test:.2f} mm</div>
+        <div class="stat-note">{selisih_rmse:+.2f} mm vs Seasonal Naive</div>
     </div>
     """, unsafe_allow_html=True)
 
 with c3:
     st.markdown(f"""
-    <div class="kpi-card kpi-amber">
-        <div class="kpi-title">MAE Data Testing</div>
-        <div class="kpi-num">{mae_test:.2f} mm</div>
-        <div class="kpi-desc">Rata-rata galat absolut ({n_test} bulan)</div>
+    <div class="stat-card plum">
+        <div class="stat-label">MAE Data Testing</div>
+        <div class="stat-value">{mae_test:.2f} mm</div>
+        <div class="stat-note">Evaluasi pada {n_test} bulan data uji</div>
     </div>
     """, unsafe_allow_html=True)
 
 with c4:
     idx_max = int(np.argmax(pred_future))
     st.markdown(f"""
-    <div class="kpi-card kpi-rose">
-        <div class="kpi-title">Proyeksi Total {tahun_target}</div>
-        <div class="kpi-num">{np.sum(pred_future):,.1f} mm</div>
-        <div class="kpi-desc">Puncak: {X_fut_df['Bulan'].iloc[idx_max]} ({pred_future[idx_max]:.1f} mm)</div>
+    <div class="stat-card ochre">
+        <div class="stat-label">Proyeksi Total {tahun_target}</div>
+        <div class="stat-value">{np.sum(pred_future):,.1f} mm</div>
+        <div class="stat-note">Puncak: {X_fut_df['Bulan'].iloc[idx_max]} ({pred_future[idx_max]:.1f} mm)</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -619,24 +634,24 @@ st.write("")
 
 
 # ==============================================================================
-# 7. TABS LANGKAH-LANGKAH PERHITUNGAN METODE SARIMAX (TAHAP 1 - TAHAP 6)
+# 7. TABS TAHAPAN PERHITUNGAN METODE SARIMAX (TAHAP 1 - TAHAP 6)
 # ==============================================================================
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    "1️⃣ Eksplorasi & Uji ADF",
-    "2️⃣ Differencing & ACF/PACF",
-    "3️⃣ Estimasi & Seleksi Model",
-    "4️⃣ Diagnostik Residual",
-    "5️⃣ Evaluasi Testing",
-    f"6️⃣ Peramalan {tahun_target}"
+    "Tahap 1 · Eksplorasi & Uji ADF",
+    "Tahap 2 · Differencing & ACF/PACF",
+    "Tahap 3 · Estimasi & Seleksi Model",
+    "Tahap 4 · Diagnostik Residual",
+    "Tahap 5 · Evaluasi Testing",
+    f"Tahap 6 · Peramalan {tahun_target}"
 ])
 
-# --- LANGKAH 1 ---
+# --- TAHAP 1 ---
 with tab1:
     st.markdown("""
-    <div class="step-banner">
-        <b>Langkah 1 — Eksplorasi Data, Korelasi Variabel Eksogen, & Uji Stasioneritas ADF:</b><br>
-        Mengamati pola historis curah hujan (<i>Y</i>) bersama ketiga variabel iklim (<i>X₁, X₂, X₃</i>) serta menguji stasioneritas pada data training menggunakan persamaan
-        <code>Δyₜ = α + γ·yₜ₋₁ + δ·Δyₜ₋₁ + εₜ</code> (Nilai Kritis MacKinnon 5% = <b>-2.93</b>).
+    <div class="method-note">
+        <strong>Tahap 1 — Eksplorasi Data, Matriks Korelasi, dan Uji Stasioneritas ADF:</strong><br>
+        Mengamati pola deret waktu curah hujan (<em>Y</em>) bersama tiga variabel eksogen (<em>X₁, X₂, X₃</em>) serta menguji stasioneritas pada data training
+        melalui persamaan regresi <code>Δyₜ = α + γ·yₜ₋₁ + δ·Δyₜ₋₁ + εₜ</code> (Nilai Kritis MacKinnon 5% = <strong>-2.93</strong>).
     </div>
     """, unsafe_allow_html=True)
 
@@ -650,11 +665,11 @@ with tab1:
         ),
         vertical_spacing=0.14
     )
-    fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["Y"], name="Y (mm)", line=dict(color="#1e3a8a", width=2)), row=1, col=1)
-    fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["X1"], name="X1 (%)", line=dict(color="#0d9488", width=2)), row=1, col=2)
-    fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["X2"], name="X2 (°C)", line=dict(color="#d97706", width=2)), row=2, col=1)
-    fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["X3"], name="X3 (m/s)", line=dict(color="#7c3aed", width=2)), row=2, col=2)
-    fig_exp.update_layout(height=420, margin=dict(l=15, r=15, t=35, b=15), showlegend=False, plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
+    fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["Y"], name="Y (mm)", line=dict(color="#1D3557", width=2)), row=1, col=1)
+    fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["X1"], name="X1 (%)", line=dict(color="#2F855A", width=2)), row=1, col=2)
+    fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["X2"], name="X2 (°C)", line=dict(color="#C05621", width=2)), row=2, col=1)
+    fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["X3"], name="X3 (m/s)", line=dict(color="#553C9A", width=2)), row=2, col=2)
+    fig_exp.update_layout(height=410, margin=dict(l=15, r=15, t=35, b=15), showlegend=False, plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
     st.plotly_chart(fig_exp, use_container_width=True)
 
     st.subheader("1A. Hasil Uji Stasioneritas Augmented Dickey-Fuller (ADF) — Data Training")
@@ -669,7 +684,9 @@ with tab1:
         st.markdown("**1C. Matriks Korelasi Pearson**")
         corr_mat = df[["Y", "X1", "X2", "X3"]].corr().round(3)
         fig_corr = px.imshow(
-            corr_mat, text_auto=True, color_continuous_scale="Tealrose", zmin=-1, zmax=1
+            corr_mat, text_auto=True,
+            color_continuous_scale=[[0.0, "#C05621"], [0.5, "#F8F7F4"], [1.0, "#1D3557"]],
+            zmin=-1, zmax=1
         )
         fig_corr.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
         st.plotly_chart(fig_corr, use_container_width=True)
@@ -677,12 +694,12 @@ with tab1:
         st.markdown("**1D. Tabel Dataset & Set Pembagian**")
         st.dataframe(df[["t", "Tahun", "Bulan", "Y", "X1", "X2", "X3", "Set"]], use_container_width=True, hide_index=True, height=280)
 
-# --- LANGKAH 2 ---
+# --- TAHAP 2 ---
 with tab2:
     st.markdown("""
-    <div class="step-banner">
-        <b>Langkah 2 — Differencing Musiman (Δ₁₂) & Identifikasi Orde (ACF / PACF):</b><br>
-        Menghilangkan efek musiman 12 bulanan dengan selisih musiman <code>Δ₁₂Zₜ = Zₜ − Zₜ₋₁₂</code>, lalu menghitung
+    <div class="method-note">
+        <strong>Tahap 2 — Differencing Musiman (Δ₁₂) dan Identifikasi Orde (ACF / PACF):</strong><br>
+        Menghilangkan pola musiman tahunan (<em>s</em> = 12) dengan selisih musiman <code>Δ₁₂Zₜ = Zₜ − Zₜ₋₁₂</code>, lalu menghitung
         Autocorrelation Function (ACF) dan Partial Autocorrelation Function (PACF Durbin-Levinson) pada data training ter-differencing.
     </div>
     """, unsafe_allow_html=True)
@@ -693,185 +710,13 @@ with tab2:
 
     c_p1, c_p2 = st.columns(2)
     with c_p1:
-        fig_acf = px.bar(x=list(range(1, 13)), y=acf_vals, labels={"x": "Lag (k)", "y": "ACF"}, title="Korelogram ACF Δ₁₂Y (Training)", color_discrete_sequence=["#1e3a8a"])
-        fig_acf.add_hline(y=batas, line_dash="dash", line_color="#e11d48")
-        fig_acf.add_hline(y=-batas, line_dash="dash", line_color="#e11d48")
-        fig_acf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
+        fig_acf = px.bar(x=list(range(1, 13)), y=acf_vals, labels={"x": "Lag (k)", "y": "ACF"}, title="Korelogram ACF Δ₁₂Y (Training)", color_discrete_sequence=["#1D3557"])
+        fig_acf.add_hline(y=batas, line_dash="dash", line_color="#C05621")
+        fig_acf.add_hline(y=-batas, line_dash="dash", line_color="#C05621")
+        fig_acf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
         st.plotly_chart(fig_acf, use_container_width=True)
     with c_p2:
-        fig_pacf = px.bar(x=list(range(1, 13)), y=pacf_vals, labels={"x": "Lag (k)", "y": "PACF"}, title="Korelogram PACF Δ₁₂Y (Training)", color_discrete_sequence=["#0d9488"])
-        fig_pacf.add_hline(y=batas, line_dash="dash", line_color="#e11d48")
-        fig_pacf.add_hline(y=-batas, line_dash="dash", line_color="#e11d48")
-        fig_pacf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
-        st.plotly_chart(fig_pacf, use_container_width=True)
-
-    col_d1, col_d2 = st.columns([1.1, 1.4])
-    with col_d1:
-        st.markdown("**Tabel Nilai ACF & PACF per Lag**")
-        df_acf_tbl = pd.DataFrame({
-            "Lag (k)": np.arange(1, 13),
-            "ACF Δ12Y": np.round(acf_vals, 6),
-            "PACF Δ12Y": np.round(pacf_vals, 6),
-            "Batas ±95%": [f"±{batas:.4f}"] * 12
-        })
-        st.dataframe(df_acf_tbl, use_container_width=True, hide_index=True, height=320)
-    with col_d2:
-        st.markdown("**Data Hasil Differencing Musiman (Δ₁₂)**")
-        st.dataframe(
-            df[["t", "Tahun", "Bulan", "d12_Y", "d12_X1", "d12_X2", "d12_X3", "Set"]].dropna(),
-            use_container_width=True, hide_index=True, height=320
-        )
-
-# --- LANGKAH 3 ---
-with tab3:
-    st.markdown("""
-    <div class="step-banner">
-        <b>Langkah 3 — Estimasi Parameter (OLS Awal & Optimasi CSS) serta Seleksi Model:</b><br>
-        Tahap 3A menghitung nilai awal koefisien variabel eksogen (β₁, β₂, β₃) melalui regresi OLS tanpa konstanta.
-        Tahap 3B mengestimasi 5 kandidat model SARIMAX menggunakan Conditional Sum of Squares (CSS) dan membandingkan AIC serta BIC.
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.subheader("3A. Estimasi Awal Regresi OLS (Tanpa Konstanta, Data Δ₁₂)")
-    train_diff = df.loc[df["Set"] == "Training"].iloc[s:].copy()
-    y_ols = train_diff["d12_Y"].values
-    X_ols = train_diff[["d12_X1", "d12_X2", "d12_X3"]].values
-    beta_ols, _, _, _ = np.linalg.lstsq(X_ols, y_ols, rcond=None)
-    resid_ols = y_ols - X_ols @ beta_ols
-    dof_ols = len(y_ols) - 3
-    s2_ols = np.sum(resid_ols ** 2) / dof_ols
-    se_ols = np.sqrt(np.diag(s2_ols * np.linalg.inv(X_ols.T @ X_ols)))
-    t_ols = beta_ols / se_ols
-    p_ols = 2 * (1 - stats.t.cdf(np.abs(t_ols), df=dof_ols))
-
-    df_ols = pd.DataFrame({
-        "Variabel": ["X1 Kelembapan (%)", "X2 Suhu (°C)", "X3 Kec. Angin (m/s)"],
-        "Koefisien OLS (β)": np.round(beta_ols, 6),
-        "Standard Error": np.round(se_ols, 6),
-        "t-hitung": np.round(t_ols, 6),
-        "p-value": np.round(p_ols, 6)
-    })
-    st.dataframe(df_ols, use_container_width=True, hide_index=True)
-
-    st.subheader("3B. Perbandingan 5 Kandidat Model SARIMAX (Metode CSS)")
-    st.dataframe(df_seleksi, use_container_width=True, hide_index=True)
-
-# --- LANGKAH 4 ---
-with tab4:
-    st.markdown("""
-    <div class="step-banner">
-        <b>Langkah 4 — Uji Diagnostik Residual Model Terpilih (White Noise & Normalitas):</b><br>
-        Memverifikasi kelayakan model melalui uji autokorelasi sisaan <b>Ljung-Box Q</b> (memenuhi syarat white noise jika p-value > 0.05)
-        dan uji kenormalan residual <b>Jarque-Bera</b>.
-    </div>
-    """, unsafe_allow_html=True)
-
-    e_train = fit_train_aktif["e"]
-    k_ar_ma = orde_aktif[0] + orde_aktif[2] + orde_aktif[3] + orde_aktif[5]
-    df_lb = uji_ljung_box_manual(e_train, k_params=k_ar_ma, max_lag=12)
-
-    jb_stat, jb_pval = stats.jarque_bera(e_train)
-    c_diag1, c_diag2, c_diag3 = st.columns(3)
-    c_diag1.metric("Statistik Ljung-Box (Lag 12)", f"{df_lb.iloc[-1]['Q Ljung-Box']:.4f}", f"p-value: {df_lb.iloc[-1]['p-value']:.4f}")
-    c_diag2.metric("Statistik Jarque-Bera", f"{jb_stat:.4f}", f"p-value: {jb_pval:.4f}")
-    c_diag3.metric("Simpangan Baku Galat (σ)", f"{fit_train_aktif['sigma']:.4f} mm", f"SSE: {fit_train_aktif['SSE']:.2f}")
-
-    st.dataframe(df_lb, use_container_width=True, hide_index=True)
-
-# --- LANGKAH 5 ---
-with tab5:
-    st.markdown("""
-    <div class="step-banner">
-        <b>Langkah 5 — Evaluasi Akurasi Out-of-Sample pada Data Testing:</b><br>
-        Mengukur akurasi ramalan pada data uji menggunakan metrik <b>RMSE</b> dan <b>MAE</b>, serta membandingkannya terhadap
-        <i>Seasonal Naive</i> (<code>Ŷₜ = Yₜ₋₁₂</code>).
-    </div>
-    """, unsafe_allow_html=True)
-
-    df_eval = pd.DataFrame({
-        "Periode": df.loc[df["Set"] == "Testing", "Periode"].dt.strftime("%Y-%m").values,
-        "Y Aktual (mm)": np.round(Y_test, 2),
-        "Y Prediksi (mm)": np.round(pred_test, 2),
-        "Error (mm)": np.round(err_test, 2),
-        "|Error| (mm)": np.round(np.abs(err_test), 2),
-        "Seasonal Naive (mm)": np.round(naive_test, 2)
-    })
-
-    fig_ev = go.Figure()
-    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=Y_test, mode="lines+markers", name="Data Aktual", line=dict(color="#102a5c", width=2.5)))
-    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=pred_test, mode="lines+markers", name=f"Prediksi {model_aktif_nama}", line=dict(color="#0d9488", width=2.5)))
-    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=naive_test, mode="lines", name="Seasonal Naive", line=dict(color="#d97706", dash="dot", width=2)))
-    fig_ev.update_layout(height=360, margin=dict(l=20, r=20, t=20, b=20), hovermode="x unified", yaxis_title="Curah Hujan (mm)", plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
-    st.plotly_chart(fig_ev, use_container_width=True)
-    st.dataframe(df_eval, use_container_width=True, hide_index=True)
-
-# --- LANGKAH 6 ---
-with tab6:
-    b1, b2, b3 = fit_final["beta"]
-    st.markdown(f"""
-    <div class="step-banner">
-        <b>Langkah 6 — Estimasi Ulang ({n_total} Data) & Peramalan Final 12 Bulan ke Depan ({tahun_target}):</b><br>
-        <code>Ŷₜ = Yₜ₋₁₂ + ({b1:.4f})·Δ₁₂X₁ₜ + ({b2:.4f})·Δ₁₂X₂ₜ + ({b3:.4f})·Δ₁₂X₃ₜ + ûₜ</code>
-        &nbsp;|&nbsp; <b>Θ (SMA₁₂)</b> = {fit_final['Theta']:.4f} &nbsp;|&nbsp; <b>σ</b> = {fit_final['sigma']:.2f} mm
-    </div>
-    """, unsafe_allow_html=True)
-
-    df_fc = pd.DataFrame({
-        "t": np.arange(n_total + 1, n_total + 13),
-        "Periode": periode_future.strftime("%Y-%m"),
-        "Bulan": X_fut_df["Bulan"].values,
-        "X1 Kelembapan (%)": np.round(X_fut_arr[:, 0], 3),
-        "X2 Suhu (°C)": np.round(X_fut_arr[:, 1], 3),
-        "X3 Angin (m/s)": np.round(X_fut_arr[:, 2], 3),
-        "Ramalan Y (mm)": np.round(pred_future, 2),
-        "Batas Bawah 95%": np.round(low_future, 2),
-        "Batas Atas 95%": np.round(high_future, 2)
-    })
-
-    fig_fc = go.Figure()
-    fig_fc.add_trace(go.Scatter(
-        x=df["Periode"], y=df["Y"], mode="lines+markers",
-        name="Data Historis", line=dict(color="#102a5c", width=2.2)
-    ))
-    fig_fc.add_trace(go.Scatter(
-        x=periode_future, y=pred_future, mode="lines+markers",
-        name=f"Peramalan {tahun_target}", line=dict(color="#e11d48", width=2.8, dash="dash")
-    ))
-    fig_fc.add_trace(go.Scatter(
-        x=list(periode_future) + list(periode_future[::-1]),
-        y=list(high_future) + list(low_future[::-1]),
-        fill="toself", fillcolor="rgba(225, 29, 72, 0.12)",
-        line=dict(color="rgba(255,255,255,0)"),
-        name="Selang Kepercayaan 95%"
-    ))
-    fig_fc.update_layout(
-        title=f"Historis & Proyeksi Curah Hujan Kota Surabaya ({tahun_target})",
-        height=390, margin=dict(l=20, r=20, t=42, b=20),
-        hovermode="x unified", yaxis_title="Curah Hujan (mm)", xaxis_title="Periode",
-        plot_bgcolor="#ffffff", paper_bgcolor="#ffffff"
-    )
-    st.plotly_chart(fig_fc, use_container_width=True)
-
-    col_f1, col_f2 = st.columns([2.3, 1])
-    with col_f1:
-        st.markdown(f"**Tabel Hasil Peramalan 12 Bulan ({tahun_target})**")
-        st.dataframe(df_fc, use_container_width=True, hide_index=True)
-    with col_f2:
-        st.markdown("**Parameter Model Final**")
-        df_coef = pd.DataFrame({
-            "Parameter": ["β₁ (Kelembapan)", "β₂ (Suhu)", "β₃ (Kec. Angin)", "φ (AR)", "θ (MA)", "Φ (SAR)", "Θ (SMA)", "SSE", "σ Galat"],
-            "Nilai": [
-                f"{b1:.6f}", f"{b2:.6f}", f"{b3:.6f}",
-                f"{fit_final['phi']:.6f}", f"{fit_final['theta']:.6f}",
-                f"{fit_final['Phi']:.6f}", f"{fit_final['Theta']:.6f}",
-                f"{fit_final['SSE']:.2f}", f"{fit_final['sigma']:.4f}"
-            ]
-        })
-        st.dataframe(df_coef, use_container_width=True, hide_index=True)
-        st.download_button(
-            "Unduh Hasil Peramalan (CSV)",
-            data=df_fc.to_csv(index=False).encode("utf-8"),
-            file_name=f"Peramalan_SARIMAX_Surabaya_{tahun_target}.csv",
-            mime="text/csv",
-            use_container_width=True
-        )
+        fig_pacf = px.bar(x=list(range(1, 13)), y=pacf_vals, labels={"x": "Lag (k)", "y": "PACF"}, title="Korelogram PACF Δ₁₂Y (Training)", color_discrete_sequence=["#2F855A"])
+        fig_pacf.add_hline(y=batas, line_dash="dash", line_color="#C05621")
+        fig_pacf.add_hline(y=-batas, line_dash="dash", line_color="#C05621")
+        fig_pacf.update_layout(height=320, margin=dict(l=10, r=10, t=4
