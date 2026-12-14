@@ -7,14 +7,73 @@ import plotly.graph_objects as go
 import plotly.express as px
 
 # ==============================================================================
-# 1. KONFIGURASI HALAMAN
+# 1. KONFIGURASI HALAMAN & KOMBINASI WARNA HARMONIS (ICE BLUE & OCEAN TEAL)
 # ==============================================================================
 st.set_page_config(
     page_title="Peramalan Curah Hujan Surabaya — SARIMAX",
-    page_icon="🌧️",
+    page_icon="🌦️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+st.markdown("""
+<style>
+    .block-container {
+        padding-top: 1.4rem;
+        padding-bottom: 2.5rem;
+    }
+    /* Banner Header Gradasi Biru Laut - Toska */
+    .weather-header {
+        background: linear-gradient(120deg, #0369a1 0%, #0284c7 55%, #0d9488 100%);
+        padding: 20px 26px;
+        border-radius: 14px;
+        color: #ffffff;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.18);
+    }
+    .weather-header h2 {
+        color: #ffffff !important;
+        font-size: 1.55rem;
+        font-weight: 700;
+        margin: 0 0 6px 0;
+    }
+    .weather-header p {
+        color: #e0f2fe !important;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+    /* Kartu Ringkasan KPI Putih Bersih dengan Aksen Kiri */
+    .metric-card {
+        background-color: #ffffff;
+        border: 1px solid #d8e6f3;
+        border-left: 5px solid #0284c7;
+        border-radius: 10px;
+        padding: 15px 18px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .metric-card.teal { border-left-color: #0d9488; }
+    .metric-card.blue { border-left-color: #2563eb; }
+    .metric-card.cyan { border-left-color: #0891b2; }
+    .metric-title {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 5px;
+    }
+    .metric-value {
+        font-size: 1.38rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 4px;
+    }
+    .metric-sub {
+        font-size: 0.78rem;
+        color: #475569;
+    }
+</style>
+""", unsafe_allow_html=True)
 
 
 # ==============================================================================
@@ -263,7 +322,6 @@ def ramal_h_bulan(Y_hist, X_hist, X_fut, model_res, horizon=12, s=12):
 with st.sidebar:
     st.header("Panel Kontrol")
 
-    # 1. Upload Dataset Lain (Opsional)
     uploaded_file = st.file_uploader(
         "Unggah Dataset Lain (Opsional)",
         type=["xlsx", "csv"],
@@ -284,7 +342,6 @@ with st.sidebar:
 
     st.divider()
 
-    # 2. Konfigurasi Pembagian Data & Orde SARIMAX
     train_pct = st.slider("Proporsi Data Training (%)", 60, 90, 80, 5)
     kriteria_model = st.selectbox(
         "Pemilihan Model SARIMAX",
@@ -304,7 +361,6 @@ with st.sidebar:
 
     st.divider()
 
-    # 3. Simulasi Angka Variabel Eksogen (X1, X2, X3)
     st.subheader("Asumsi Nilai X Peramalan")
     mode_x = st.radio(
         "Sumber Nilai X₁, X₂, X₃",
@@ -407,33 +463,53 @@ tahun_target = periode_future[0].year
 
 
 # ==============================================================================
-# 6. HEADER & RINGKASAN METRIK UTAMA
+# 6. HEADER BANNER & KARTU RINGKASAN BERWARNA
 # ==============================================================================
-st.title("Peramalan Curah Hujan Kota Surabaya (SARIMAX)")
-st.caption(
-    f"Variabel eksogen: Kelembapan Udara (X₁), Temperatur Udara (X₂), dan Kecepatan Angin (X₃) · "
-    f"{dataset_info} ({n_total} bulan)"
-)
+st.markdown(f"""
+<div class="weather-header">
+    <h2>🌦️ Peramalan Curah Hujan Kota Surabaya (SARIMAX)</h2>
+    <p>Variabel eksogen: Kelembapan Udara (X₁), Temperatur Udara (X₂), dan Kecepatan Angin (X₃) · {dataset_info} ({n_total} bulan)</p>
+</div>
+""", unsafe_allow_html=True)
 
 c1, c2, c3, c4 = st.columns(4)
 with c1:
-    with st.container(border=True):
-        st.metric("Model Terpilih", model_aktif_nama, f"BIC: {fit_train_aktif['BIC']:.2f}")
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-title">Model Terpilih</div>
+        <div class="metric-value">{model_aktif_nama}</div>
+        <div class="metric-sub">BIC: {fit_train_aktif['BIC']:.2f} · AIC: {fit_train_aktif['AIC']:.2f}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
 with c2:
-    with st.container(border=True):
-        selisih_rmse = rmse_test - rmse_naive
-        st.metric("RMSE Testing", f"{rmse_test:.2f} mm", f"{selisih_rmse:.2f} mm vs Naive", delta_color="inverse")
+    selisih_rmse = rmse_test - rmse_naive
+    st.markdown(f"""
+    <div class="metric-card teal">
+        <div class="metric-title">RMSE Testing</div>
+        <div class="metric-value">{rmse_test:.2f} mm</div>
+        <div class="metric-sub">{selisih_rmse:+.2f} mm vs Seasonal Naive</div>
+    </div>
+    """, unsafe_allow_html=True)
+
 with c3:
-    with st.container(border=True):
-        st.metric("MAE Testing", f"{mae_test:.2f} mm", f"{n_test} bulan data uji")
+    st.markdown(f"""
+    <div class="metric-card blue">
+        <div class="metric-title">MAE Testing</div>
+        <div class="metric-value">{mae_test:.2f} mm</div>
+        <div class="metric-sub">Evaluasi pada {n_test} bulan data uji</div>
+    </div>
+    """, unsafe_allow_html=True)
+
 with c4:
-    with st.container(border=True):
-        idx_max = int(np.argmax(pred_future))
-        st.metric(
-            f"Total Ramalan {tahun_target}",
-            f"{np.sum(pred_future):,.1f} mm",
-            f"Puncak: {X_fut_df['Bulan'].iloc[idx_max]} ({pred_future[idx_max]:.1f} mm)"
-        )
+    idx_max = int(np.argmax(pred_future))
+    st.markdown(f"""
+    <div class="metric-card cyan">
+        <div class="metric-title">Total Ramalan {tahun_target}</div>
+        <div class="metric-value">{np.sum(pred_future):,.1f} mm</div>
+        <div class="metric-sub">Puncak: {X_fut_df['Bulan'].iloc[idx_max]} ({pred_future[idx_max]:.1f} mm)</div>
+    </div>
+    """, unsafe_allow_html=True)
 
 st.write("")
 
@@ -472,16 +548,16 @@ with tab2:
 
     c_p1, c_p2 = st.columns(2)
     with c_p1:
-        fig_acf = px.bar(x=list(range(1, 13)), y=acf_vals, labels={"x": "Lag", "y": "ACF"}, title="ACF Δ₁₂Y (Data Training)")
+        fig_acf = px.bar(x=list(range(1, 13)), y=acf_vals, labels={"x": "Lag", "y": "ACF"}, title="ACF Δ₁₂Y (Data Training)", color_discrete_sequence=["#0284c7"])
         fig_acf.add_hline(y=batas, line_dash="dash", line_color="#dc2626")
         fig_acf.add_hline(y=-batas, line_dash="dash", line_color="#dc2626")
-        fig_acf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10))
+        fig_acf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
         st.plotly_chart(fig_acf, use_container_width=True)
     with c_p2:
-        fig_pacf = px.bar(x=list(range(1, 13)), y=pacf_vals, labels={"x": "Lag", "y": "PACF"}, title="PACF Δ₁₂Y (Data Training)")
+        fig_pacf = px.bar(x=list(range(1, 13)), y=pacf_vals, labels={"x": "Lag", "y": "PACF"}, title="PACF Δ₁₂Y (Data Training)", color_discrete_sequence=["#0d9488"])
         fig_pacf.add_hline(y=batas, line_dash="dash", line_color="#dc2626")
         fig_pacf.add_hline(y=-batas, line_dash="dash", line_color="#dc2626")
-        fig_pacf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10))
+        fig_pacf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
         st.plotly_chart(fig_pacf, use_container_width=True)
 
     df_acf_tbl = pd.DataFrame({
@@ -532,10 +608,10 @@ with tab4:
     })
 
     fig_ev = go.Figure()
-    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=Y_test, mode="lines+markers", name="Data Aktual", line=dict(width=2.2)))
-    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=pred_test, mode="lines+markers", name=f"Prediksi {model_aktif_nama}", line=dict(width=2.2)))
-    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=naive_test, mode="lines", name="Seasonal Naive", line=dict(dash="dot")))
-    fig_ev.update_layout(height=360, margin=dict(l=20, r=20, t=20, b=20), hovermode="x unified", yaxis_title="Curah Hujan (mm)")
+    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=Y_test, mode="lines+markers", name="Data Aktual", line=dict(color="#0369a1", width=2.5)))
+    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=pred_test, mode="lines+markers", name=f"Prediksi {model_aktif_nama}", line=dict(color="#0d9488", width=2.5)))
+    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=naive_test, mode="lines", name="Seasonal Naive", line=dict(color="#94a3b8", dash="dot")))
+    fig_ev.update_layout(height=360, margin=dict(l=20, r=20, t=20, b=20), hovermode="x unified", yaxis_title="Curah Hujan (mm)", plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
     st.plotly_chart(fig_ev, use_container_width=True)
     st.dataframe(df_eval, use_container_width=True, hide_index=True)
 
@@ -563,23 +639,24 @@ with tab5:
     fig_fc = go.Figure()
     fig_fc.add_trace(go.Scatter(
         x=df["Periode"], y=df["Y"], mode="lines+markers",
-        name="Data Historis", line=dict(width=2)
+        name="Data Historis", line=dict(color="#0369a1", width=2)
     ))
     fig_fc.add_trace(go.Scatter(
         x=periode_future, y=pred_future, mode="lines+markers",
-        name=f"Peramalan {tahun_target}", line=dict(width=2.5, dash="dash")
+        name=f"Peramalan {tahun_target}", line=dict(color="#0d9488", width=2.8, dash="dash")
     ))
     fig_fc.add_trace(go.Scatter(
         x=list(periode_future) + list(periode_future[::-1]),
         y=list(high_future) + list(low_future[::-1]),
-        fill="toself", fillcolor="rgba(37, 99, 235, 0.14)",
+        fill="toself", fillcolor="rgba(13, 148, 136, 0.14)",
         line=dict(color="rgba(255,255,255,0)"),
         name="Selang Kepercayaan 95%"
     ))
     fig_fc.update_layout(
         title=f"Historis & Proyeksi Curah Hujan Kota Surabaya ({tahun_target})",
         height=390, margin=dict(l=20, r=20, t=42, b=20),
-        hovermode="x unified", yaxis_title="Curah Hujan (mm)", xaxis_title="Periode"
+        hovermode="x unified", yaxis_title="Curah Hujan (mm)", xaxis_title="Periode",
+        plot_bgcolor="#ffffff", paper_bgcolor="#ffffff"
     )
     st.plotly_chart(fig_fc, use_container_width=True)
 
