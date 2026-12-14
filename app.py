@@ -361,7 +361,7 @@ def ramal_h_bulan(Y_hist, X_hist, X_fut, model_res, horizon=12, s=12):
 
 
 # ==============================================================================
-# 4. SIDEBAR PANEL KONTROL DINAMIS (1 WARNA SOLID PER KATEGORI)
+# 4. SIDEBAR PANEL KONTROL 
 # ==============================================================================
 with st.sidebar:
     st.markdown('<div class="sb-banner">Panel Kontrol SARIMAX</div>', unsafe_allow_html=True)
@@ -381,10 +381,10 @@ with st.sidebar:
         except Exception as e:
             st.error(f"Format tidak valid ({e}). Memakai data bawaan.")
             df_raw_all = load_default_data()
-            dataset_name = "Surabaya (BMKG)"
+            dataset_name = "Surabaya (NASA POWER)"
     else:
         df_raw_all = load_default_data()
-        dataset_name = "Surabaya (BMKG)"
+        dataset_name = "Surabaya (NASA POWER)"
 
     min_yr = int(df_raw_all["Tahun"].min())
     max_yr = int(df_raw_all["Tahun"].max())
@@ -582,7 +582,7 @@ st.write("")
 
 
 # ==============================================================================
-# 7. TABS TAHAPAN INTI PERHITUNGAN SARIMAX (5 TAHAP UTAMA)
+# 7. TABS TAHAPAN INTI PERHITUNGAN SARIMAX
 # ==============================================================================
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "1. Data & Uji Stasioneritas ADF",
