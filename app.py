@@ -7,11 +7,11 @@ import plotly.graph_objects as go
 import plotly.express as px
 
 # ==============================================================================
-# 1. KONFIGURASI HALAMAN & KOMBINASI WARNA HARMONIS (ICE BLUE & OCEAN TEAL)
+# 1. KONFIGURASI HALAMAN & PALET WARNA EMERALD FOREST - WARM AMBER
 # ==============================================================================
 st.set_page_config(
-    page_title="Peramalan Curah Hujan Surabaya — SARIMAX",
-    page_icon="🌦️",
+    page_title="Peramalan SARIMAX Curah Hujan Surabaya",
+    page_icon="🌿",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -22,55 +22,69 @@ st.markdown("""
         padding-top: 1.4rem;
         padding-bottom: 2.5rem;
     }
-    /* Banner Header Gradasi Biru Laut - Toska */
-    .weather-header {
-        background: linear-gradient(120deg, #0369a1 0%, #0284c7 55%, #0d9488 100%);
-        padding: 20px 26px;
+    /* Banner Header Gradasi Deep Emerald - Sage Teal */
+    .emerald-banner {
+        background: linear-gradient(125deg, #064e3b 0%, #047857 58%, #0d9488 100%);
+        padding: 22px 28px;
         border-radius: 14px;
         color: #ffffff;
-        margin-bottom: 1.25rem;
-        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.18);
+        margin-bottom: 1.3rem;
+        box-shadow: 0 6px 18px rgba(6, 78, 59, 0.16);
     }
-    .weather-header h2 {
+    .emerald-banner h2 {
         color: #ffffff !important;
         font-size: 1.55rem;
-        font-weight: 700;
+        font-weight: 800;
         margin: 0 0 6px 0;
+        letter-spacing: -0.01em;
     }
-    .weather-header p {
-        color: #e0f2fe !important;
+    .emerald-banner p {
+        color: #d1fae5 !important;
         font-size: 0.9rem;
         margin: 0;
     }
-    /* Kartu Ringkasan KPI Putih Bersih dengan Aksen Kiri */
-    .metric-card {
+    /* Kartu Ringkasan KPI */
+    .kpi-card {
         background-color: #ffffff;
-        border: 1px solid #d8e6f3;
-        border-left: 5px solid #0284c7;
+        border: 1px solid #d6e4dc;
+        border-top: 4px solid #047857;
         border-radius: 10px;
         padding: 15px 18px;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04);
     }
-    .metric-card.teal { border-left-color: #0d9488; }
-    .metric-card.blue { border-left-color: #2563eb; }
-    .metric-card.cyan { border-left-color: #0891b2; }
-    .metric-title {
-        font-size: 0.75rem;
+    .kpi-card.amber { border-top-color: #d97706; }
+    .kpi-card.teal { border-top-color: #0d9488; }
+    .kpi-card.rose { border-top-color: #e11d48; }
+    .kpi-label {
+        font-size: 0.74rem;
         font-weight: 700;
-        color: #64748b;
+        color: #57534e;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
         margin-bottom: 5px;
     }
-    .metric-value {
+    .kpi-val {
         font-size: 1.38rem;
         font-weight: 800;
-        color: #0f172a;
+        color: #1c1917;
         margin-bottom: 4px;
     }
-    .metric-sub {
+    .kpi-sub {
         font-size: 0.78rem;
-        color: #475569;
+        color: #57534e;
+    }
+    /* Kotak Langkah Perhitungan */
+    .step-box {
+        background-color: #ffffff;
+        border-left: 4px solid #d97706;
+        border-top: 1px solid #e7e5e4;
+        border-right: 1px solid #e7e5e4;
+        border-bottom: 1px solid #e7e5e4;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+        color: #1c1917;
+        font-size: 0.9rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -161,7 +175,7 @@ def parse_uploaded_file(uploaded_file):
 
 
 # ==============================================================================
-# 3. ENGINE KOMPUTASI SARIMAX (SESUAI PERHITUNGAN MANUAL EXCEL)
+# 3. ENGINE KOMPUTASI SARIMAX (LENGKAP SESUAI TAHAPAN MANUAL EXCEL)
 # ==============================================================================
 def uji_adf_manual(series, n_train):
     y = np.asarray(series[:n_train], dtype=float)
@@ -178,10 +192,12 @@ def uji_adf_manual(series, n_train):
     t_stat = beta[1] / se_gamma
     return {
         "n Regresi": len(target),
+        "α (Intersep)": round(beta[0], 6),
         "γ (Koef y_t-1)": round(beta[1], 6),
+        "δ (Koef Δy_t-1)": round(beta[2], 6),
         "SE(γ)": round(se_gamma, 6),
-        "Statistik ADF": round(t_stat, 6),
-        "Nilai Kritis 5%": -2.93,
+        "t-Statistik ADF": round(t_stat, 6),
+        "Kritis 5%": -2.93,
         "Keputusan (α=5%)": "Stasioner" if t_stat < -2.93 else "Tidak Stasioner"
     }
 
@@ -206,6 +222,28 @@ def hitung_acf_pacf(x, max_lag=12):
                 phi[k, j] = phi[k - 1, j] - phi[k, k] * phi[k - 1, k - j]
         pacf_vals.append(phi[k, k])
     return r[1:], np.array(pacf_vals)[1:]
+
+
+def uji_ljung_box_manual(e_resid, k_params, max_lag=12):
+    m = len(e_resid)
+    acf_e, _ = hitung_acf_pacf(e_resid, max_lag=max_lag)
+    rows = []
+    q_cum = 0.0
+    for k in range(1, max_lag + 1):
+        rk = acf_e[k - 1]
+        q_cum += (rk ** 2) / (m - k)
+        q_stat = m * (m + 2) * q_cum
+        df_chi = max(1, k - k_params)
+        p_val = 1 - stats.chi2.cdf(q_stat, df=df_chi)
+        rows.append({
+            "Lag (k)": k,
+            "ACF Residual (r_k)": round(rk, 6),
+            "Q Ljung-Box": round(q_stat, 4),
+            "df": df_chi,
+            "p-value": round(p_val, 4),
+            "Status White Noise": "Memenuhi (p > 0.05)" if p_val > 0.05 else "Tidak Memenuhi"
+        })
+    return pd.DataFrame(rows)
 
 
 def estimasi_sarimax_css(Y_series, X_mat, p=0, d=0, q=0, P=0, D=1, Q=1, s=12):
@@ -463,11 +501,11 @@ tahun_target = periode_future[0].year
 
 
 # ==============================================================================
-# 6. HEADER BANNER & KARTU RINGKASAN BERWARNA
+# 6. HEADER BANNER & KARTU RINGKASAN KPI
 # ==============================================================================
 st.markdown(f"""
-<div class="weather-header">
-    <h2>🌦️ Peramalan Curah Hujan Kota Surabaya (SARIMAX)</h2>
+<div class="emerald-banner">
+    <h2>🌿 Peramalan Curah Hujan Kota Surabaya — Metode SARIMAX</h2>
     <p>Variabel eksogen: Kelembapan Udara (X₁), Temperatur Udara (X₂), dan Kecepatan Angin (X₃) · {dataset_info} ({n_total} bulan)</p>
 </div>
 """, unsafe_allow_html=True)
@@ -475,39 +513,39 @@ st.markdown(f"""
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-title">Model Terpilih</div>
-        <div class="metric-value">{model_aktif_nama}</div>
-        <div class="metric-sub">BIC: {fit_train_aktif['BIC']:.2f} · AIC: {fit_train_aktif['AIC']:.2f}</div>
+    <div class="kpi-card">
+        <div class="kpi-label">Model Terbaik</div>
+        <div class="kpi-val">{model_aktif_nama}</div>
+        <div class="kpi-sub">BIC: {fit_train_aktif['BIC']:.2f} · AIC: {fit_train_aktif['AIC']:.2f}</div>
     </div>
     """, unsafe_allow_html=True)
 
 with c2:
     selisih_rmse = rmse_test - rmse_naive
     st.markdown(f"""
-    <div class="metric-card teal">
-        <div class="metric-title">RMSE Testing</div>
-        <div class="metric-value">{rmse_test:.2f} mm</div>
-        <div class="metric-sub">{selisih_rmse:+.2f} mm vs Seasonal Naive</div>
+    <div class="kpi-card amber">
+        <div class="kpi-label">RMSE Data Testing</div>
+        <div class="kpi-val">{rmse_test:.2f} mm</div>
+        <div class="kpi-sub">{selisih_rmse:+.2f} mm vs Seasonal Naive</div>
     </div>
     """, unsafe_allow_html=True)
 
 with c3:
     st.markdown(f"""
-    <div class="metric-card blue">
-        <div class="metric-title">MAE Testing</div>
-        <div class="metric-value">{mae_test:.2f} mm</div>
-        <div class="metric-sub">Evaluasi pada {n_test} bulan data uji</div>
+    <div class="kpi-card teal">
+        <div class="kpi-label">MAE Data Testing</div>
+        <div class="kpi-val">{mae_test:.2f} mm</div>
+        <div class="kpi-sub">Evaluasi pada {n_test} bulan data uji</div>
     </div>
     """, unsafe_allow_html=True)
 
 with c4:
     idx_max = int(np.argmax(pred_future))
     st.markdown(f"""
-    <div class="metric-card cyan">
-        <div class="metric-title">Total Ramalan {tahun_target}</div>
-        <div class="metric-value">{np.sum(pred_future):,.1f} mm</div>
-        <div class="metric-sub">Puncak: {X_fut_df['Bulan'].iloc[idx_max]} ({pred_future[idx_max]:.1f} mm)</div>
+    <div class="kpi-card rose">
+        <div class="kpi-label">Total Ramalan {tahun_target}</div>
+        <div class="kpi-val">{np.sum(pred_future):,.1f} mm</div>
+        <div class="kpi-sub">Puncak: {X_fut_df['Bulan'].iloc[idx_max]} ({pred_future[idx_max]:.1f} mm)</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -515,63 +553,94 @@ st.write("")
 
 
 # ==============================================================================
-# 7. TABS ANALISIS LENGKAP (URUT TAHAP 1 - TAHAP 5)
+# 7. TABS LANGKAH-LANGKAH PERHITUNGAN METODE SARIMAX (TAHAP 1 - TAHAP 6)
 # ==============================================================================
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "1. Eksplorasi & Uji ADF",
-    "2. Differencing & ACF/PACF",
-    "3. Estimasi & Seleksi Model",
-    "4. Evaluasi Data Testing",
-    f"5. Peramalan Final {tahun_target}"
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "Langkah 1: Data & Uji ADF",
+    "Langkah 2: Differencing & ACF/PACF",
+    "Langkah 3: Estimasi & Seleksi Model",
+    "Langkah 4: Uji Diagnostik Residual",
+    "Langkah 5: Evaluasi Testing",
+    f"Langkah 6: Peramalan {tahun_target}"
 ])
 
-# --- TAB 1: EKSPLORASI DATA & UJI STASIONERITAS ADF ---
+# --- LANGKAH 1: EKSPLORASI DATA & UJI STASIONERITAS ADF ---
 with tab1:
-    st.subheader("1A. Uji Stasioneritas Augmented Dickey-Fuller (ADF) pada Data Training")
+    st.markdown("""
+    <div class="step-box">
+        <b>Langkah 1 — Eksplorasi Data & Uji Stasioneritas Augmented Dickey-Fuller (ADF):</b><br>
+        Menguji apakah deret waktu pada data training stasioner pada level menggunakan persamaan regresi
+        <code>Δyₜ = α + γ·yₜ₋₁ + δ·Δyₜ₋₁ + εₜ</code> dengan nilai kritis MacKinnon 5% = <b>-2.93</b>.
+    </div>
+    """, unsafe_allow_html=True)
+
     df_adf = pd.DataFrame({v: uji_adf_manual(df[v], n_train) for v in ["Y", "X1", "X2", "X3"]}).T
     st.dataframe(df_adf, use_container_width=True)
 
     col_e1, col_e2 = st.columns([1.1, 1.9])
     with col_e1:
-        st.markdown("**1B. Statistik Deskriptif Variabel**")
+        st.markdown("**Statistik Deskriptif Seluruh Data**")
         st.dataframe(df[["Y", "X1", "X2", "X3"]].describe().round(2), use_container_width=True)
     with col_e2:
-        st.markdown("**1C. Dataset Historis & Pembagian Set**")
+        st.markdown("**Tabel Dataset & Pembagian Training / Testing**")
         st.dataframe(df[["t", "Tahun", "Bulan", "Y", "X1", "X2", "X3", "Set"]], use_container_width=True, hide_index=True, height=300)
 
-# --- TAB 2: DIFFERENCING MUSIMAN, ACF & PACF ---
+# --- LANGKAH 2: DIFFERENCING MUSIMAN (Δ12), ACF & PACF ---
 with tab2:
-    st.subheader("2. Differencing Musiman (Δ₁₂) serta Korelogram ACF & PACF")
+    st.markdown("""
+    <div class="step-box">
+        <b>Langkah 2 — Differencing Musiman (Δ₁₂) & Identifikasi Orde (ACF / PACF):</b><br>
+        Menghilangkan pola musiman tahunan (<i>s</i> = 12) melalui transformasi <code>Δ₁₂Zₜ = Zₜ − Zₜ₋₁₂</code>, lalu menghitung
+        Autocorrelation Function (ACF) dan Partial Autocorrelation Function (PACF Durbin-Levinson) pada data training ter-differencing.
+    </div>
+    """, unsafe_allow_html=True)
+
     d12_Y_train = df.loc[df["Set"] == "Training", "d12_Y"].dropna().values
     acf_vals, pacf_vals = hitung_acf_pacf(d12_Y_train, max_lag=12)
     batas = 1.959964 / np.sqrt(len(d12_Y_train))
 
     c_p1, c_p2 = st.columns(2)
     with c_p1:
-        fig_acf = px.bar(x=list(range(1, 13)), y=acf_vals, labels={"x": "Lag", "y": "ACF"}, title="ACF Δ₁₂Y (Data Training)", color_discrete_sequence=["#0284c7"])
-        fig_acf.add_hline(y=batas, line_dash="dash", line_color="#dc2626")
-        fig_acf.add_hline(y=-batas, line_dash="dash", line_color="#dc2626")
+        fig_acf = px.bar(x=list(range(1, 13)), y=acf_vals, labels={"x": "Lag (k)", "y": "ACF"}, title="Korelogram ACF Δ₁₂Y (Training)", color_discrete_sequence=["#047857"])
+        fig_acf.add_hline(y=batas, line_dash="dash", line_color="#e11d48")
+        fig_acf.add_hline(y=-batas, line_dash="dash", line_color="#e11d48")
         fig_acf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
         st.plotly_chart(fig_acf, use_container_width=True)
     with c_p2:
-        fig_pacf = px.bar(x=list(range(1, 13)), y=pacf_vals, labels={"x": "Lag", "y": "PACF"}, title="PACF Δ₁₂Y (Data Training)", color_discrete_sequence=["#0d9488"])
-        fig_pacf.add_hline(y=batas, line_dash="dash", line_color="#dc2626")
-        fig_pacf.add_hline(y=-batas, line_dash="dash", line_color="#dc2626")
+        fig_pacf = px.bar(x=list(range(1, 13)), y=pacf_vals, labels={"x": "Lag (k)", "y": "PACF"}, title="Korelogram PACF Δ₁₂Y (Training)", color_discrete_sequence=["#d97706"])
+        fig_pacf.add_hline(y=batas, line_dash="dash", line_color="#e11d48")
+        fig_pacf.add_hline(y=-batas, line_dash="dash", line_color="#e11d48")
         fig_pacf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
         st.plotly_chart(fig_pacf, use_container_width=True)
 
-    df_acf_tbl = pd.DataFrame({
-        "Lag (k)": np.arange(1, 13),
-        "ACF Δ12Y": np.round(acf_vals, 6),
-        "PACF Δ12Y": np.round(pacf_vals, 6),
-        "+Batas 95%": round(batas, 6),
-        "-Batas 95%": round(-batas, 6)
-    })
-    st.dataframe(df_acf_tbl, use_container_width=True, hide_index=True)
+    col_d1, col_d2 = st.columns([1.1, 1.4])
+    with col_d1:
+        st.markdown("**Tabel Nilai ACF & PACF per Lag**")
+        df_acf_tbl = pd.DataFrame({
+            "Lag (k)": np.arange(1, 13),
+            "ACF Δ12Y": np.round(acf_vals, 6),
+            "PACF Δ12Y": np.round(pacf_vals, 6),
+            "Batas ±95%": [f"±{batas:.4f}"] * 12
+        })
+        st.dataframe(df_acf_tbl, use_container_width=True, hide_index=True, height=320)
+    with col_d2:
+        st.markdown("**Data Hasil Differencing Musiman (Δ₁₂)**")
+        st.dataframe(
+            df[["t", "Tahun", "Bulan", "d12_Y", "d12_X1", "d12_X2", "d12_X3", "Set"]].dropna(),
+            use_container_width=True, hide_index=True, height=320
+        )
 
-# --- TAB 3: ESTIMASI PARAMETER & SELEKSI MODEL ---
+# --- LANGKAH 3: ESTIMASI PARAMETER (OLS AWAL & CSS) SERTA SELEKSI MODEL ---
 with tab3:
-    st.subheader("3A. Estimasi Awal Koefisien Regresi OLS (Tanpa Konstanta, Data Δ₁₂)")
+    st.markdown("""
+    <div class="step-box">
+        <b>Langkah 3 — Estimasi Parameter (OLS Awal & Optimasi CSS) serta Seleksi Model:</b><br>
+        Tahap 3A mengestimasi nilai awal koefisien variabel eksogen (β₁, β₂, β₃) menggunakan regresi OLS tanpa konstanta.
+        Tahap 3B mengoptimasi seluruh parameter SARIMAX menggunakan Conditional Sum of Squares (CSS) dan membandingkan AIC serta BIC.
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.subheader("3A. Estimasi Awal Regresi OLS (Tanpa Konstanta, Data Δ₁₂)")
     train_diff = df.loc[df["Set"] == "Training"].iloc[s:].copy()
     y_ols = train_diff["d12_Y"].values
     X_ols = train_diff[["d12_X1", "d12_X2", "d12_X3"]].values
@@ -584,9 +653,9 @@ with tab3:
     p_ols = 2 * (1 - stats.t.cdf(np.abs(t_ols), df=dof_ols))
 
     df_ols = pd.DataFrame({
-        "Variabel": ["X1 Kelembapan", "X2 Suhu", "X3 Kec. Angin"],
+        "Variabel": ["X1 Kelembapan (%)", "X2 Suhu (°C)", "X3 Kec. Angin (m/s)"],
         "Koefisien OLS (β)": np.round(beta_ols, 6),
-        "SE": np.round(se_ols, 6),
+        "Standard Error": np.round(se_ols, 6),
         "t-hitung": np.round(t_ols, 6),
         "p-value": np.round(p_ols, 6)
     })
@@ -595,9 +664,38 @@ with tab3:
     st.subheader("3B. Perbandingan 5 Kandidat Model SARIMAX (Metode CSS)")
     st.dataframe(df_seleksi, use_container_width=True, hide_index=True)
 
-# --- TAB 4: EVALUASI DATA TESTING ---
+# --- LANGKAH 4: UJI DIAGNOSTIK RESIDUAL (WHITE NOISE & NORMALITAS) ---
 with tab4:
-    st.subheader("4. Evaluasi Akurasi Out-of-Sample pada Data Testing")
+    st.markdown("""
+    <div class="step-box">
+        <b>Langkah 4 — Uji Diagnostik Residual Model Terpilih (White Noise & Normalitas):</b><br>
+        Memverifikasi bahwa galat model (<i>eₜ</i>) bersifat acak (<i>white noise</i>) melalui uji <b>Ljung-Box Q</b> (p-value > 0.05)
+        dan berdistribusi normal melalui uji <b>Jarque-Bera</b>.
+    </div>
+    """, unsafe_allow_html=True)
+
+    e_train = fit_train_aktif["e"]
+    k_ar_ma = orde_aktif[0] + orde_aktif[2] + orde_aktif[3] + orde_aktif[5]
+    df_lb = uji_ljung_box_manual(e_train, k_params=k_ar_ma, max_lag=12)
+
+    jb_stat, jb_pval = stats.jarque_bera(e_train)
+    c_diag1, c_diag2, c_diag3 = st.columns(3)
+    c_diag1.metric("Statistik Ljung-Box (Lag 12)", f"{df_lb.iloc[-1]['Q Ljung-Box']:.4f}", f"p-value: {df_lb.iloc[-1]['p-value']:.4f}")
+    c_diag2.metric("Statistik Jarque-Bera", f"{jb_stat:.4f}", f"p-value: {jb_pval:.4f}")
+    c_diag3.metric("Simpangan Baku Galat (σ)", f"{fit_train_aktif['sigma']:.4f} mm", f"SSE: {fit_train_aktif['SSE']:.2f}")
+
+    st.dataframe(df_lb, use_container_width=True, hide_index=True)
+
+# --- LANGKAH 5: EVALUASI AKURASI DATA TESTING ---
+with tab5:
+    st.markdown("""
+    <div class="step-box">
+        <b>Langkah 5 — Evaluasi Akurasi Out-of-Sample pada Data Testing:</b><br>
+        Mengukur kinerja prediksi model pada data uji menggunakan <b>RMSE</b> dan <b>MAE</b>, serta membandingkannya terhadap
+        metode pembanding <i>Seasonal Naive</i> (<code>Ŷₜ = Yₜ₋₁₂</code>).
+    </div>
+    """, unsafe_allow_html=True)
+
     df_eval = pd.DataFrame({
         "Periode": df.loc[df["Set"] == "Testing", "Periode"].dt.strftime("%Y-%m").values,
         "Y Aktual (mm)": np.round(Y_test, 2),
@@ -608,21 +706,23 @@ with tab4:
     })
 
     fig_ev = go.Figure()
-    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=Y_test, mode="lines+markers", name="Data Aktual", line=dict(color="#0369a1", width=2.5)))
-    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=pred_test, mode="lines+markers", name=f"Prediksi {model_aktif_nama}", line=dict(color="#0d9488", width=2.5)))
-    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=naive_test, mode="lines", name="Seasonal Naive", line=dict(color="#94a3b8", dash="dot")))
+    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=Y_test, mode="lines+markers", name="Data Aktual", line=dict(color="#064e3b", width=2.5)))
+    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=pred_test, mode="lines+markers", name=f"Prediksi {model_aktif_nama}", line=dict(color="#d97706", width=2.5)))
+    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=naive_test, mode="lines", name="Seasonal Naive", line=dict(color="#78716c", dash="dot")))
     fig_ev.update_layout(height=360, margin=dict(l=20, r=20, t=20, b=20), hovermode="x unified", yaxis_title="Curah Hujan (mm)", plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
     st.plotly_chart(fig_ev, use_container_width=True)
     st.dataframe(df_eval, use_container_width=True, hide_index=True)
 
-# --- TAB 5: PERAMALAN FINAL 12 BULAN KE DEPAN ---
-with tab5:
+# --- LANGKAH 6: ESTIMASI ULANG & PERAMALAN FINAL 12 BULAN KE DEPAN ---
+with tab6:
     b1, b2, b3 = fit_final["beta"]
-    st.info(
-        f"**Persamaan Model Final ({n_total} Data):** "
-        f"Ŷₜ = Yₜ₋₁₂ + ({b1:.4f})·Δ₁₂X₁ₜ + ({b2:.4f})·Δ₁₂X₂ₜ + ({b3:.4f})·Δ₁₂X₃ₜ + ûₜ  |  "
-        f"**Θ (SMA₁₂)** = {fit_final['Theta']:.4f}  |  **σ** = {fit_final['sigma']:.2f} mm"
-    )
+    st.markdown(f"""
+    <div class="step-box">
+        <b>Langkah 6 — Estimasi Ulang ({n_total} Data) & Peramalan Final 12 Bulan ke Depan ({tahun_target}):</b><br>
+        <code>Ŷₜ = Yₜ₋₁₂ + ({b1:.4f})·Δ₁₂X₁ₜ + ({b2:.4f})·Δ₁₂X₂ₜ + ({b3:.4f})·Δ₁₂X₃ₜ + ûₜ</code>
+        &nbsp;|&nbsp; <b>Θ (SMA₁₂)</b> = {fit_final['Theta']:.4f} &nbsp;|&nbsp; <b>σ</b> = {fit_final['sigma']:.2f} mm
+    </div>
+    """, unsafe_allow_html=True)
 
     df_fc = pd.DataFrame({
         "t": np.arange(n_total + 1, n_total + 13),
@@ -639,16 +739,16 @@ with tab5:
     fig_fc = go.Figure()
     fig_fc.add_trace(go.Scatter(
         x=df["Periode"], y=df["Y"], mode="lines+markers",
-        name="Data Historis", line=dict(color="#0369a1", width=2)
+        name="Data Historis", line=dict(color="#064e3b", width=2)
     ))
     fig_fc.add_trace(go.Scatter(
         x=periode_future, y=pred_future, mode="lines+markers",
-        name=f"Peramalan {tahun_target}", line=dict(color="#0d9488", width=2.8, dash="dash")
+        name=f"Peramalan {tahun_target}", line=dict(color="#d97706", width=2.8, dash="dash")
     ))
     fig_fc.add_trace(go.Scatter(
         x=list(periode_future) + list(periode_future[::-1]),
         y=list(high_future) + list(low_future[::-1]),
-        fill="toself", fillcolor="rgba(13, 148, 136, 0.14)",
+        fill="toself", fillcolor="rgba(217, 119, 6, 0.14)",
         line=dict(color="rgba(255,255,255,0)"),
         name="Selang Kepercayaan 95%"
     ))
