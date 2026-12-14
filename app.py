@@ -719,4 +719,176 @@ with tab2:
         fig_pacf = px.bar(x=list(range(1, 13)), y=pacf_vals, labels={"x": "Lag (k)", "y": "PACF"}, title="Korelogram PACF Δ₁₂Y (Training)", color_discrete_sequence=["#2F855A"])
         fig_pacf.add_hline(y=batas, line_dash="dash", line_color="#C05621")
         fig_pacf.add_hline(y=-batas, line_dash="dash", line_color="#C05621")
-        fig_pacf.update_layout(height=320, margin=dict(l=10, r=10, t=4
+        fig_pacf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
+        st.plotly_chart(fig_pacf, use_container_width=True)
+
+    col_d1, col_d2 = st.columns([1.1, 1.4])
+    with col_d1:
+        st.markdown("**Tabel Nilai ACF & PACF per Lag**")
+        df_acf_tbl = pd.DataFrame({
+            "Lag (k)": np.arange(1, 13),
+            "ACF Δ12Y": np.round(acf_vals, 6),
+            "PACF Δ12Y": np.round(pacf_vals, 6),
+            "Batas ±95%": [f"±{batas:.4f}"] * 12
+        })
+        st.dataframe(df_acf_tbl, use_container_width=True, hide_index=True, height=320)
+    with col_d2:
+        st.markdown("**Data Hasil Differencing Musiman (Δ₁₂)**")
+        st.dataframe(
+            df[["t", "Tahun", "Bulan", "d12_Y", "d12_X1", "d12_X2", "d12_X3", "Set"]].dropna(),
+            use_container_width=True, hide_index=True, height=320
+        )
+
+# --- TAHAP 3 ---
+with tab3:
+    st.markdown("""
+    <div class="method-note">
+        <strong>Tahap 3 — Estimasi Parameter (OLS Awal & Optimasi CSS) serta Seleksi Model:</strong><br>
+        Tahap 3A mengestimasi nilai awal koefisien variabel eksogen (β₁, β₂, β₃) melalui regresi OLS tanpa konstanta.
+        Tahap 3B mengestimasi 5 kandidat model SARIMAX menggunakan Conditional Sum of Squares (CSS) dan membandingkan nilai AIC serta BIC.
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.subheader("3A. Estimasi Awal Regresi OLS (Tanpa Konstanta, Data Δ₁₂)")
+    train_diff = df.loc[df["Set"] == "Training"].iloc[s:].copy()
+    y_ols = train_diff["d12_Y"].values
+    X_ols = train_diff[["d12_X1", "d12_X2", "d12_X3"]].values
+    beta_ols, _, _, _ = np.linalg.lstsq(X_ols, y_ols, rcond=None)
+    resid_ols = y_ols - X_ols @ beta_ols
+    dof_ols = len(y_ols) - 3
+    s2_ols = np.sum(resid_ols ** 2) / dof_ols
+    se_ols = np.sqrt(np.diag(s2_ols * np.linalg.inv(X_ols.T @ X_ols)))
+    t_ols = beta_ols / se_ols
+    p_ols = 2 * (1 - stats.t.cdf(np.abs(t_ols), df=dof_ols))
+
+    df_ols = pd.DataFrame({
+        "Variabel": ["X1 Kelembapan (%)", "X2 Suhu (°C)", "X3 Kec. Angin (m/s)"],
+        "Koefisien OLS (β)": np.round(beta_ols, 6),
+        "Standard Error": np.round(se_ols, 6),
+        "t-hitung": np.round(t_ols, 6),
+        "p-value": np.round(p_ols, 6)
+    })
+    st.dataframe(df_ols, use_container_width=True, hide_index=True)
+
+    st.subheader("3B. Perbandingan 5 Kandidat Model SARIMAX (Metode CSS)")
+    st.dataframe(df_seleksi, use_container_width=True, hide_index=True)
+
+# --- TAHAP 4 ---
+with tab4:
+    st.markdown("""
+    <div class="method-note">
+        <strong>Tahap 4 — Uji Diagnostik Residual Model Terpilih (White Noise & Normalitas):</strong><br>
+        Memverifikasi kelayakan model melalui uji autokorelasi sisaan <strong>Ljung-Box Q</strong> (memenuhi syarat white noise jika p-value &gt; 0.05)
+        dan uji kenormalan residual <strong>Jarque-Bera</strong>.
+    </div>
+    """, unsafe_allow_html=True)
+
+    e_train = fit_train_aktif["e"]
+    k_ar_ma = orde_aktif[0] + orde_aktif[2] + orde_aktif[3] + orde_aktif[5]
+    df_lb = uji_ljung_box_manual(e_train, k_params=k_ar_ma, max_lag=12)
+
+    jb_stat, jb_pval = stats.jarque_bera(e_train)
+    c_diag1, c_diag2, c_diag3 = st.columns(3)
+    c_diag1.metric("Statistik Ljung-Box (Lag 12)", f"{df_lb.iloc[-1]['Q Ljung-Box']:.4f}", f"p-value: {df_lb.iloc[-1]['p-value']:.4f}")
+    c_diag2.metric("Statistik Jarque-Bera", f"{jb_stat:.4f}", f"p-value: {jb_pval:.4f}")
+    c_diag3.metric("Simpangan Baku Galat (σ)", f"{fit_train_aktif['sigma']:.4f} mm", f"SSE: {fit_train_aktif['SSE']:.2f}")
+
+    st.dataframe(df_lb, use_container_width=True, hide_index=True)
+
+# --- TAHAP 5 ---
+with tab5:
+    st.markdown("""
+    <div class="method-note">
+        <strong>Tahap 5 — Evaluasi Akurasi Out-of-Sample pada Data Testing:</strong><br>
+        Mengukur kinerja ramalan pada data uji menggunakan metrik <strong>RMSE</strong> dan <strong>MAE</strong>, serta membandingkannya terhadap
+        <em>Seasonal Naive</em> (<code>Ŷₜ = Yₜ₋₁₂</code>).
+    </div>
+    """, unsafe_allow_html=True)
+
+    df_eval = pd.DataFrame({
+        "Periode": df.loc[df["Set"] == "Testing", "Periode"].dt.strftime("%Y-%m").values,
+        "Y Aktual (mm)": np.round(Y_test, 2),
+        "Y Prediksi (mm)": np.round(pred_test, 2),
+        "Error (mm)": np.round(err_test, 2),
+        "|Error| (mm)": np.round(np.abs(err_test), 2),
+        "Seasonal Naive (mm)": np.round(naive_test, 2)
+    })
+
+    fig_ev = go.Figure()
+    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=Y_test, mode="lines+markers", name="Data Aktual", line=dict(color="#1D3557", width=2.5)))
+    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=pred_test, mode="lines+markers", name=f"Prediksi {model_aktif_nama}", line=dict(color="#2F855A", width=2.5)))
+    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=naive_test, mode="lines", name="Seasonal Naive", line=dict(color="#C05621", dash="dot", width=2)))
+    fig_ev.update_layout(height=360, margin=dict(l=20, r=20, t=20, b=20), hovermode="x unified", yaxis_title="Curah Hujan (mm)", plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF")
+    st.plotly_chart(fig_ev, use_container_width=True)
+    st.dataframe(df_eval, use_container_width=True, hide_index=True)
+
+# --- TAHAP 6 ---
+with tab6:
+    b1, b2, b3 = fit_final["beta"]
+    st.markdown(f"""
+    <div class="method-note">
+        <strong>Tahap 6 — Estimasi Ulang ({n_total} Data) & Peramalan Final 12 Bulan ke Depan ({tahun_target}):</strong><br>
+        <code>Ŷₜ = Yₜ₋₁₂ + ({b1:.4f})·Δ₁₂X₁ₜ + ({b2:.4f})·Δ₁₂X₂ₜ + ({b3:.4f})·Δ₁₂X₃ₜ + ûₜ</code>
+        &nbsp;|&nbsp; <strong>Θ (SMA₁₂)</strong> = {fit_final['Theta']:.4f} &nbsp;|&nbsp; <strong>σ</strong> = {fit_final['sigma']:.2f} mm
+    </div>
+    """, unsafe_allow_html=True)
+
+    df_fc = pd.DataFrame({
+        "t": np.arange(n_total + 1, n_total + 13),
+        "Periode": periode_future.strftime("%Y-%m"),
+        "Bulan": X_fut_df["Bulan"].values,
+        "X1 Kelembapan (%)": np.round(X_fut_arr[:, 0], 3),
+        "X2 Suhu (°C)": np.round(X_fut_arr[:, 1], 3),
+        "X3 Angin (m/s)": np.round(X_fut_arr[:, 2], 3),
+        "Ramalan Y (mm)": np.round(pred_future, 2),
+        "Batas Bawah 95%": np.round(low_future, 2),
+        "Batas Atas 95%": np.round(high_future, 2)
+    })
+
+    fig_fc = go.Figure()
+    fig_fc.add_trace(go.Scatter(
+        x=df["Periode"], y=df["Y"], mode="lines+markers",
+        name="Data Historis", line=dict(color="#1D3557", width=2.2)
+    ))
+    fig_fc.add_trace(go.Scatter(
+        x=periode_future, y=pred_future, mode="lines+markers",
+        name=f"Peramalan {tahun_target}", line=dict(color="#C05621", width=2.8, dash="dash")
+    ))
+    fig_fc.add_trace(go.Scatter(
+        x=list(periode_future) + list(periode_future[::-1]),
+        y=list(high_future) + list(low_future[::-1]),
+        fill="toself", fillcolor="rgba(192, 86, 33, 0.13)",
+        line=dict(color="rgba(255,255,255,0)"),
+        name="Selang Kepercayaan 95%"
+    ))
+    fig_fc.update_layout(
+        title=f"Historis & Proyeksi Curah Hujan Kota Surabaya ({tahun_target})",
+        height=390, margin=dict(l=20, r=20, t=42, b=20),
+        hovermode="x unified", yaxis_title="Curah Hujan (mm)", xaxis_title="Periode",
+        plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF"
+    )
+    st.plotly_chart(fig_fc, use_container_width=True)
+
+    col_f1, col_f2 = st.columns([2.3, 1])
+    with col_f1:
+        st.markdown(f"**Tabel Hasil Peramalan 12 Bulan ({tahun_target})**")
+        st.dataframe(df_fc, use_container_width=True, hide_index=True)
+    with col_f2:
+        st.markdown("**Parameter Model Final**")
+        df_coef = pd.DataFrame({
+            "Parameter": ["β₁ (Kelembapan)", "β₂ (Suhu)", "β₃ (Kec. Angin)", "φ (AR)", "θ (MA)", "Φ (SAR)", "Θ (SMA)", "SSE", "σ Galat"],
+            "Nilai": [
+                f"{b1:.6f}", f"{b2:.6f}", f"{b3:.6f}",
+                f"{fit_final['phi']:.6f}", f"{fit_final['theta']:.6f}",
+                f"{fit_final['Phi']:.6f}", f"{fit_final['Theta']:.6f}",
+                f"{fit_final['SSE']:.2f}", f"{fit_final['sigma']:.4f}"
+            ]
+        })
+        st.dataframe(df_coef, use_container_width=True, hide_index=True)
+        st.download_button(
+            "Unduh Hasil Peramalan (CSV)",
+            data=df_fc.to_csv(index=False).encode("utf-8"),
+            file_name=f"Peramalan_SARIMAX_Surabaya_{tahun_target}.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
