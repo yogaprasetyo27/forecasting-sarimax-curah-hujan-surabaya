@@ -8,7 +8,7 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 
 # ==============================================================================
-# 1. KONFIGURASI HALAMAN & KOMBINASI MULTI-WARNA HARMONIS
+# 1. KONFIGURASI HALAMAN & VARIASI WARNA NAVY + SIDEBAR BERWARNA
 # ==============================================================================
 st.set_page_config(
     page_title="SARIMAX Weather Forecast — Surabaya",
@@ -23,24 +23,25 @@ st.markdown("""
         padding-top: 1.3rem;
         padding-bottom: 2.5rem;
     }
-    /* Banner Header Gradasi 3 Warna (Indigo -> Royal Blue -> Teal) */
-    .main-banner {
-        background: linear-gradient(120deg, #312e81 0%, #2563eb 52%, #0d9488 100%);
+    /* Banner Header Atas Warna Navy */
+    .navy-banner {
+        background: linear-gradient(135deg, #091326 0%, #102a5c 55%, #1e3a8a 100%);
         padding: 24px 30px;
         border-radius: 16px;
         color: #ffffff;
         margin-bottom: 1.3rem;
-        box-shadow: 0 8px 20px rgba(49, 46, 129, 0.18);
+        border-bottom: 4px solid #38bdf8;
+        box-shadow: 0 8px 22px rgba(9, 19, 38, 0.22);
     }
-    .main-banner h1 {
+    .navy-banner h1 {
         color: #ffffff !important;
         font-size: 1.65rem;
         font-weight: 800;
         margin: 0 0 6px 0;
         letter-spacing: -0.01em;
     }
-    .main-banner p {
-        color: #e0e7ff !important;
+    .navy-banner p {
+        color: #cbd5e1 !important;
         font-size: 0.92rem;
         margin: 0 0 12px 0;
     }
@@ -50,14 +51,57 @@ st.markdown("""
         gap: 8px;
     }
     .badge-pill {
-        background: rgba(255, 255, 255, 0.18);
-        border: 1px solid rgba(255, 255, 255, 0.32);
-        color: #ffffff;
+        background: rgba(56, 189, 248, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.38);
+        color: #e0f2fe;
         padding: 4px 12px;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 600;
     }
+
+    /* Variasi Warna Panel Kontrol (Sidebar) */
+    .sb-head-navy {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        color: #ffffff;
+        padding: 12px 15px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.98rem;
+        margin-bottom: 12px;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+    }
+    .sb-sec-blue {
+        background-color: #e0f2fe;
+        border-left: 4px solid #0284c7;
+        color: #0c4a6e;
+        padding: 7px 11px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        margin: 8px 0 6px 0;
+    }
+    .sb-sec-teal {
+        background-color: #ccfbf1;
+        border-left: 4px solid #0d9488;
+        color: #134e4a;
+        padding: 7px 11px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        margin: 10px 0 6px 0;
+    }
+    .sb-sec-amber {
+        background-color: #fef3c7;
+        border-left: 4px solid #d97706;
+        color: #78350f;
+        padding: 7px 11px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        margin: 10px 0 6px 0;
+    }
+
     /* Kartu KPI Multi-Warna Pastel Cerah */
     .kpi-card {
         border-radius: 12px;
@@ -65,7 +109,7 @@ st.markdown("""
         border: 1px solid rgba(15, 23, 42, 0.08);
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    .kpi-indigo { background: linear-gradient(145deg, #eef2ff 0%, #ffffff 100%); border-top: 4px solid #4338ca; }
+    .kpi-navy   { background: linear-gradient(145deg, #eff6ff 0%, #ffffff 100%); border-top: 4px solid #1e3a8a; }
     .kpi-teal   { background: linear-gradient(145deg, #f0fdfa 0%, #ffffff 100%); border-top: 4px solid #0d9488; }
     .kpi-amber  { background: linear-gradient(145deg, #fffbeb 0%, #ffffff 100%); border-top: 4px solid #d97706; }
     .kpi-rose   { background: linear-gradient(145deg, #fff1f2 0%, #ffffff 100%); border-top: 4px solid #e11d48; }
@@ -88,10 +132,11 @@ st.markdown("""
         font-size: 0.78rem;
         color: #334155;
     }
+
     /* Kotak Penjelasan Tahapan */
     .step-banner {
         background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
-        border-left: 5px solid #2563eb;
+        border-left: 5px solid #1e3a8a;
         border-top: 1px solid #dbeafe;
         border-right: 1px solid #e2e8f0;
         border-bottom: 1px solid #e2e8f0;
@@ -370,11 +415,13 @@ def ramal_h_bulan(Y_hist, X_hist, X_fut, model_res, horizon=12, s=12):
 
 
 # ==============================================================================
-# 4. SIDEBAR DINAMIS & RINGKAS
+# 4. SIDEBAR PANEL KONTROL DENGAN VARIASI WARNA
 # ==============================================================================
 with st.sidebar:
-    st.header("Panel Kontrol")
+    st.markdown('<div class="sb-head-navy">⚙️ Panel Kontrol SARIMAX</div>', unsafe_allow_html=True)
 
+    # Bagian 1: Sumber Data (Aksen Biru Langit)
+    st.markdown('<div class="sb-sec-blue">1. Sumber Dataset</div>', unsafe_allow_html=True)
     uploaded_file = st.file_uploader(
         "Unggah Dataset Lain (Opsional)",
         type=["xlsx", "csv"],
@@ -393,8 +440,8 @@ with st.sidebar:
         df = load_default_data()
         dataset_info = "Dataset Bawaan: Surabaya (2021–2025)"
 
-    st.divider()
-
+    # Bagian 2: Konfigurasi Training & Orde Model (Aksen Toska)
+    st.markdown('<div class="sb-sec-teal">2. Konfigurasi Model & Split Data</div>', unsafe_allow_html=True)
     train_pct = st.slider("Proporsi Data Training (%)", 60, 90, 80, 5)
     kriteria_model = st.selectbox(
         "Pemilihan Model SARIMAX",
@@ -412,9 +459,8 @@ with st.sidebar:
             D_in = st.number_input("SDiff (D)", 1, 1, 1)
             Q_in = st.number_input("SMA (Q)", 0, 1, 1)
 
-    st.divider()
-
-    st.subheader("Asumsi Nilai X Peramalan")
+    # Bagian 3: Asumsi Variabel Eksogen X (Aksen Amber)
+    st.markdown('<div class="sb-sec-amber">3. Skenario Variabel Eksogen (X)</div>', unsafe_allow_html=True)
     mode_x = st.radio(
         "Sumber Nilai X₁, X₂, X₃",
         ["Rata-rata Bulanan Historis", "Ubah Angka Skenario (±)"]
@@ -516,12 +562,12 @@ tahun_target = periode_future[0].year
 
 
 # ==============================================================================
-# 6. HEADER BANNER MULTI-WARNA & KARTU KPI PASTEL
+# 6. HEADER BANNER NAVY & KARTU KPI MULTI-WARNA
 # ==============================================================================
 st.markdown(f"""
-<div class="main-banner">
+<div class="navy-banner">
     <h1>🌦️ Sistem Peramalan Curah Hujan Kota Surabaya — Metode SARIMAX</h1>
-    <p>Analisis Deret Waktu Multivariat dengan Variabel Eksogen Kelembapan Udara (X₁), Temperatur Udara (X₂), dan Kecepatan Angin (X₃)</p>
+    <p>Pemodelan Deret Waktu Musiman dengan Variabel Eksogen Kelembapan Udara (X₁), Temperatur Udara (X₂), dan Kecepatan Angin (X₃)</p>
     <div class="badge-row">
         <span class="badge-pill">📁 {dataset_info}</span>
         <span class="badge-pill">📊 {n_total} Bulan ({n_train} Training / {n_test} Testing)</span>
@@ -533,7 +579,7 @@ st.markdown(f"""
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     st.markdown(f"""
-    <div class="kpi-card kpi-indigo">
+    <div class="kpi-card kpi-navy">
         <div class="kpi-title">Model Terpilih</div>
         <div class="kpi-num">{model_aktif_nama}</div>
         <div class="kpi-desc">BIC: {fit_train_aktif['BIC']:.2f} · AIC: {fit_train_aktif['AIC']:.2f}</div>
@@ -584,7 +630,7 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     f"6️⃣ Peramalan {tahun_target}"
 ])
 
-# --- LANGKAH 1: EKSPLORASI DATA, KORELASI & UJI STASIONERITAS ADF ---
+# --- LANGKAH 1 ---
 with tab1:
     st.markdown("""
     <div class="step-banner">
@@ -594,7 +640,6 @@ with tab1:
     </div>
     """, unsafe_allow_html=True)
 
-    # Grafik 4 Panel Multi-Warna untuk Y, X1, X2, X3
     fig_exp = make_subplots(
         rows=2, cols=2,
         subplot_titles=(
@@ -605,7 +650,7 @@ with tab1:
         ),
         vertical_spacing=0.14
     )
-    fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["Y"], name="Y (mm)", line=dict(color="#2563eb", width=2)), row=1, col=1)
+    fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["Y"], name="Y (mm)", line=dict(color="#1e3a8a", width=2)), row=1, col=1)
     fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["X1"], name="X1 (%)", line=dict(color="#0d9488", width=2)), row=1, col=2)
     fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["X2"], name="X2 (°C)", line=dict(color="#d97706", width=2)), row=2, col=1)
     fig_exp.add_trace(go.Scatter(x=df["Periode"], y=df["X3"], name="X3 (m/s)", line=dict(color="#7c3aed", width=2)), row=2, col=2)
@@ -632,7 +677,7 @@ with tab1:
         st.markdown("**1D. Tabel Dataset & Set Pembagian**")
         st.dataframe(df[["t", "Tahun", "Bulan", "Y", "X1", "X2", "X3", "Set"]], use_container_width=True, hide_index=True, height=280)
 
-# --- LANGKAH 2: DIFFERENCING MUSIMAN (Δ12), ACF & PACF ---
+# --- LANGKAH 2 ---
 with tab2:
     st.markdown("""
     <div class="step-banner">
@@ -648,7 +693,7 @@ with tab2:
 
     c_p1, c_p2 = st.columns(2)
     with c_p1:
-        fig_acf = px.bar(x=list(range(1, 13)), y=acf_vals, labels={"x": "Lag (k)", "y": "ACF"}, title="Korelogram ACF Δ₁₂Y (Training)", color_discrete_sequence=["#4338ca"])
+        fig_acf = px.bar(x=list(range(1, 13)), y=acf_vals, labels={"x": "Lag (k)", "y": "ACF"}, title="Korelogram ACF Δ₁₂Y (Training)", color_discrete_sequence=["#1e3a8a"])
         fig_acf.add_hline(y=batas, line_dash="dash", line_color="#e11d48")
         fig_acf.add_hline(y=-batas, line_dash="dash", line_color="#e11d48")
         fig_acf.update_layout(height=320, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
@@ -677,7 +722,7 @@ with tab2:
             use_container_width=True, hide_index=True, height=320
         )
 
-# --- LANGKAH 3: ESTIMASI PARAMETER (OLS AWAL & CSS) SERTA SELEKSI MODEL ---
+# --- LANGKAH 3 ---
 with tab3:
     st.markdown("""
     <div class="step-banner">
@@ -711,7 +756,7 @@ with tab3:
     st.subheader("3B. Perbandingan 5 Kandidat Model SARIMAX (Metode CSS)")
     st.dataframe(df_seleksi, use_container_width=True, hide_index=True)
 
-# --- LANGKAH 4: UJI DIAGNOSTIK RESIDUAL (WHITE NOISE & NORMALITAS) ---
+# --- LANGKAH 4 ---
 with tab4:
     st.markdown("""
     <div class="step-banner">
@@ -733,7 +778,7 @@ with tab4:
 
     st.dataframe(df_lb, use_container_width=True, hide_index=True)
 
-# --- LANGKAH 5: EVALUASI AKURASI DATA TESTING ---
+# --- LANGKAH 5 ---
 with tab5:
     st.markdown("""
     <div class="step-banner">
@@ -753,14 +798,14 @@ with tab5:
     })
 
     fig_ev = go.Figure()
-    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=Y_test, mode="lines+markers", name="Data Aktual", line=dict(color="#312e81", width=2.5)))
+    fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=Y_test, mode="lines+markers", name="Data Aktual", line=dict(color="#102a5c", width=2.5)))
     fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=pred_test, mode="lines+markers", name=f"Prediksi {model_aktif_nama}", line=dict(color="#0d9488", width=2.5)))
     fig_ev.add_trace(go.Scatter(x=df_eval["Periode"], y=naive_test, mode="lines", name="Seasonal Naive", line=dict(color="#d97706", dash="dot", width=2)))
     fig_ev.update_layout(height=360, margin=dict(l=20, r=20, t=20, b=20), hovermode="x unified", yaxis_title="Curah Hujan (mm)", plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
     st.plotly_chart(fig_ev, use_container_width=True)
     st.dataframe(df_eval, use_container_width=True, hide_index=True)
 
-# --- LANGKAH 6: ESTIMASI ULANG & PERAMALAN FINAL 12 BULAN KE DEPAN ---
+# --- LANGKAH 6 ---
 with tab6:
     b1, b2, b3 = fit_final["beta"]
     st.markdown(f"""
@@ -786,7 +831,7 @@ with tab6:
     fig_fc = go.Figure()
     fig_fc.add_trace(go.Scatter(
         x=df["Periode"], y=df["Y"], mode="lines+markers",
-        name="Data Historis", line=dict(color="#312e81", width=2.2)
+        name="Data Historis", line=dict(color="#102a5c", width=2.2)
     ))
     fig_fc.add_trace(go.Scatter(
         x=periode_future, y=pred_future, mode="lines+markers",
