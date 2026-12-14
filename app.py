@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 import plotly.express as px
 
 # ==============================================================================
-# 1. KONFIGURASI HALAMAN
+# 1. KONFIGURASI HALAMAN 
 # ==============================================================================
 st.set_page_config(
     page_title="Peramalan Curah Hujan Surabaya — SARIMAX",
@@ -24,13 +24,11 @@ st.markdown("""
         max-width: 1280px;
     }
 
-    /* Header Utama: Deep Cobalt & Slate dengan Aksen Garis Cyan & Coral */
+    /* Header Utama: 1 Warna Solid */
     .app-header {
         background-color: #172554;
         padding: 22px 26px;
         border-radius: 10px;
-        border-left: 6px solid #0EA5E9;
-        border-bottom: 3px solid #1E40AF;
         margin-bottom: 1.25rem;
     }
     .app-header h1 {
@@ -45,16 +43,15 @@ st.markdown("""
         margin: 0;
     }
 
-    /* Kartu KPI dengan Warna Permukaan Berbeda (Tinted Cards) */
+    /* Kartu KPI: 1 */
     .kpi-box {
         border-radius: 9px;
-        padding: 14px 16px;
-        border: 1px solid rgba(15, 23, 42, 0.10);
+        padding: 15px 18px;
     }
-    .kpi-box.blue  { background-color: #DBEAFE; border-left: 5px solid #1D4ED8; }
-    .kpi-box.green { background-color: #D1FAE5; border-left: 5px solid #047857; }
-    .kpi-box.amber { background-color: #FEF3C7; border-left: 5px solid #B45309; }
-    .kpi-box.rose  { background-color: #FFE4E6; border-left: 5px solid #BE123C; }
+    .kpi-box.blue  { background-color: #DBEAFE; }
+    .kpi-box.green { background-color: #D1FAE5; }
+    .kpi-box.amber { background-color: #FEF3C7; }
+    .kpi-box.rose  { background-color: #FFE4E6; }
 
     .kpi-lbl {
         font-size: 0.72rem;
@@ -75,19 +72,17 @@ st.markdown("""
         color: #1E293B;
     }
 
-    /* Kotak Tahapan Perhitungan Berwarna Lembut */
+    /* Kotak Tahapan Perhitungan: 1 Warna Solid */
     .info-step {
         background-color: #F1F5F9;
-        border: 1px solid #CBD5E1;
-        border-left: 5px solid #1D4ED8;
-        border-radius: 7px;
-        padding: 11px 15px;
+        border-radius: 8px;
+        padding: 12px 16px;
         margin-bottom: 14px;
         color: #0F172A;
         font-size: 0.88rem;
     }
 
-    /* Variasi Label Kategori di Sidebar Panel Kontrol */
+    /* Variasi Label Kategori di Sidebar: 1 Warna Solid per Bagian */
     .sb-banner {
         background-color: #172554;
         color: #FFFFFF;
@@ -100,9 +95,8 @@ st.markdown("""
     .sb-tag-blue {
         background-color: #BFDBFE;
         color: #1E3A8A;
-        border-left: 4px solid #1D4ED8;
-        padding: 5px 10px;
-        border-radius: 4px;
+        padding: 6px 11px;
+        border-radius: 6px;
         font-size: 0.78rem;
         font-weight: 700;
         margin: 8px 0 6px 0;
@@ -110,9 +104,8 @@ st.markdown("""
     .sb-tag-teal {
         background-color: #CCFBF1;
         color: #115E59;
-        border-left: 4px solid #0D9488;
-        padding: 5px 10px;
-        border-radius: 4px;
+        padding: 6px 11px;
+        border-radius: 6px;
         font-size: 0.78rem;
         font-weight: 700;
         margin: 10px 0 6px 0;
@@ -120,9 +113,8 @@ st.markdown("""
     .sb-tag-amber {
         background-color: #FDE68A;
         color: #78350F;
-        border-left: 4px solid #D97706;
-        padding: 5px 10px;
-        border-radius: 4px;
+        padding: 6px 11px;
+        border-radius: 6px;
         font-size: 0.78rem;
         font-weight: 700;
         margin: 10px 0 6px 0;
@@ -369,7 +361,7 @@ def ramal_h_bulan(Y_hist, X_hist, X_fut, model_res, horizon=12, s=12):
 
 
 # ==============================================================================
-# 4. SIDEBAR PANEL KONTROL DINAMIS (BERVARIASI WARNA PER KATEGORI)
+# 4. SIDEBAR PANEL KONTROL DINAMIS (1 WARNA SOLID PER KATEGORI)
 # ==============================================================================
 with st.sidebar:
     st.markdown('<div class="sb-banner">Panel Kontrol SARIMAX</div>', unsafe_allow_html=True)
@@ -538,7 +530,7 @@ tahun_target = periode_future[0].year
 
 
 # ==============================================================================
-# 6. HEADER & KARTU KPI BERWARNA LEMBUT (TINTED SURFACES)
+# 6. HEADER & KARTU KPI SOLID (TANPA GARIS PINGGIR BEDA WARNA)
 # ==============================================================================
 st.markdown(f"""
 <div class="app-header">
